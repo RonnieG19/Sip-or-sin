@@ -67,6 +67,7 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 .footer{display:flex;justify-content:flex-end;align-items:center;color:#b08b98;font-size:clamp(9px,1.5vh,11px);padding:1px 2px;flex:0 0 auto}
 .modal{position:fixed;inset:0;background:#000d;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;animation:fade .2s ease}
 .modal .panel{max-width:440px;width:100%}
+.editor-modal{align-items:stretch!important;padding:10px!important}.editor-panel{max-width:820px!important;width:100%;max-height:100%;display:flex;flex-direction:column;gap:10px;overflow:hidden}.editor-toolbar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.prompt-list{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:9px;padding:2px 3px 12px 0}.prompt-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:10px;background:#0d070c;border:1px solid #61243a;border-radius:12px}.prompt-row textarea{width:100%;min-height:68px;resize:vertical;background:#170b12;border:1px solid #71304a;border-radius:9px;padding:10px;color:#fff;font:inherit;font-size:14px;line-height:1.4}.prompt-row button{background:#35101e;color:#ffc4d2;border:1px solid #8d294b;border-radius:9px;padding:9px 11px}.editor-actions{display:flex;gap:8px;flex:0 0 auto}.editor-actions button{flex:1}.editor-count{color:#c49aa8;font-size:12px}.level-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .finish-title{font-family:Georgia,serif;font-size:clamp(30px,6vh,46px);font-weight:400;margin:0 0 8px;text-align:center;text-shadow:0 0 24px #ff315f88}
 .finish-sub{text-align:center;color:#e7b7c5;margin:0 0 18px}
 .finish-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
@@ -126,10 +127,8 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 <p class="sub">One challenge at a time. Complete the sin and stay dry. Don't complete it, and take a sip.</p>
 <label for="p1">Player one</label><input id="p1" maxlength="18" placeholder="First name" autocomplete="off">
 <label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
-<label for="pace">Deck intensity</label>
-<select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
-<option value="all">Full deck · all 120 cards</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
-</select>
+<div class="level-row"><div><label for="pace">Deck intensity</label><select id="pace"><option value="all">Full deck · all levels</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option></select></div><div><label for="startLevel">Start from</label><select id="startLevel"><option value="0">The Spark</option><option value="1">Getting Closer</option><option value="2">Turn Up the Heat</option><option value="3">Naughty But Nice</option><option value="4">No Turning Back</option><option value="5">Wild Cards</option></select></div></div>
+<button class="secondary" id="editDeck" style="width:100%;margin-top:12px">Preview & edit prompts · 120</button>
 <button class="primary" id="start">Begin the evening</button>
 <p class="small">Only do what you both genuinely want to do. Either person can stop or change a boundary at any time. A declined challenge means the agreed sip forfeit, but never pressure anyone to drink. Alcohol-free sips work just as well.</p>
 </section>
@@ -148,6 +147,7 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 <div class="footer"><button class="secondary" id="end">End game</button></div>
 </section>
 </main>
+<div id="editor" class="modal editor-modal hidden"><div class="panel editor-panel"><div><h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 5px">Your challenge deck</h2><p class="sub" style="margin:0">Preview, rewrite or remove prompts, or add your own. Changes are used when you start.</p></div><div class="editor-toolbar"><select id="editCategory"></select><span id="editCount" class="editor-count"></span></div><div id="promptList" class="prompt-list"></div><div class="editor-actions"><button class="secondary" id="addPrompt">+ Add prompt</button><button class="primary" id="closeEditor" style="margin:0">Save changes</button></div></div></div>
 <div id="confirm" class="modal hidden"><div class="panel"><h2>End this game?</h2><p class="sub">Your current scores will be cleared when you return to setup.</p><button class="primary" id="yesEnd">End game</button><button class="secondary" style="width:100%;margin-top:10px" id="keep">Keep playing</button></div></div>
 <div id="finish" class="modal hidden"><div class="panel"><h2 class="finish-title">The evening is yours.</h2><p id="finishMessage" class="finish-sub">Every challenge has been played.</p><div class="finish-score"><div><strong id="finalOne">0</strong><small id="finalOneName">Player One · Sins</small></div><div><strong id="finalTwo">0</strong><small id="finalTwoName">Player Two · Sins</small></div></div><p id="finalDetails" class="sub" style="text-align:center"></p><button class="primary" id="replay">Play again</button><button class="secondary" id="newSetup" style="width:100%;margin-top:10px">Change players / settings</button></div></div>
 <script>
@@ -286,6 +286,9 @@ const decks = [
 ]]
 ];
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
+let customDeck=all.map(c=>({...c}));
+try{const saved=localStorage.getItem("sipOrSinCustomDeck");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))customDeck=parsed.filter(c=>c&&Number.isInteger(c.level)&&c.level>=0&&c.level<6&&typeof c.text==="string").map(c=>({category:decks[c.level][0],level:c.level,text:c.text}));}}catch(e){}
+function saveCustomDeck(){try{localStorage.setItem("sipOrSinCustomDeck",JSON.stringify(customDeck));}catch(e){}}
 let cards=[],activeLevels=[],index=0,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -315,11 +318,13 @@ function showCard(){
   updateJourney();updateScores();
 }
 function start(){
+  saveCustomDeck();
   players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];
-  const mode=$("pace").value;
-  // Shuffle within each category so the evening naturally builds through all six stages.
-  activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
-  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))) : []);
+  const mode=$("pace").value, startAt=Number($("startLevel").value);
+  // Respect both the selected deck range and the chosen starting category.
+  activeLevels=decks.map((d,level)=>level).filter(level=>level>=startAt&&(mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2)));
+  cards=activeLevels.flatMap(level=>shuffle(customDeck.filter(c=>c.level===level&&c.text.trim()).map(c=>({...c}))));
+  if(!cards.length){alert("There are no prompts in the selected levels. Add prompts or choose a different starting level.");return;}
   index=0;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
   $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
   const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
@@ -343,7 +348,28 @@ function finishGame(){
   $("finalDetails").textContent=`${players[0]} took ${sips[0]} sips. ${players[1]} took ${sips[1]} sips. ${cards.length} challenges played.`;
   $("finish").classList.remove("hidden");
 }
-$("start").addEventListener("click",start);
+function renderEditor(){
+  const level=Number($("editCategory").value), list=$("promptList");list.replaceChildren();
+  const items=customDeck.filter(c=>c.level===level);$("editCount").textContent=`${items.length} prompts`;
+  items.forEach((item)=>{
+    const row=document.createElement("div");row.className="prompt-row";
+    const area=document.createElement("textarea");area.value=item.text;area.setAttribute("aria-label","Challenge prompt");
+    area.addEventListener("input",()=>{item.text=area.value;saveCustomDeck();});
+    const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";
+    remove.addEventListener("click",()=>{customDeck=customDeck.filter(c=>c!==item);saveCustomDeck();renderEditor();});
+    row.append(area,remove);list.append(row);
+  });
+}
+function openEditor(){
+  if(!$('editCategory').options.length){decks.forEach((d,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=d[0];$('editCategory').append(o);});}
+  renderEditor();$('editor').classList.remove('hidden');
+}
+$('editDeck').addEventListener('click',openEditor);
+$('editCategory').addEventListener('change',renderEditor);
+$('closeEditor').addEventListener('click',()=>{saveCustomDeck();$('editor').classList.add('hidden');$('editDeck').textContent=`Preview & edit prompts · ${customDeck.length}`;});
+$('addPrompt').addEventListener('click',()=>{const level=Number($('editCategory').value);customDeck.push({category:decks[level][0],text:'',level});saveCustomDeck();renderEditor();const areas=$('promptList').querySelectorAll('textarea');areas[areas.length-1]?.focus();});
+$('pace').addEventListener('change',()=>{const mode=$('pace').value, sel=$('startLevel');[...sel.options].forEach(o=>{const n=Number(o.value);o.disabled=mode==='warm'?n>2:mode==='hot'?n<2:false;});if(sel.selectedOptions[0]?.disabled)sel.value=mode==='hot'?'2':'0';});
+$('start').addEventListener('click',start);
 $("completed").addEventListener("click",()=>choose(true));
 $("declined").addEventListener("click",()=>choose(false));
 $("next").addEventListener("click",()=>{index++;turn=1-turn;if(index>=cards.length){finishGame();return;}showCard();});
