@@ -33,8 +33,16 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 .secondary{background:#29111b;color:#f5c5d1;border:1px solid #82304d;border-radius:12px;padding:10px 14px}
 .small{font-size:clamp(9px,1.4vh,11px);color:#b895a1;line-height:1.35;margin:10px 0 0}
 .hidden{display:none!important}
-.game{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,11px);flex:1;min-height:0}
+.game{display:flex;flex-direction:column;gap:clamp(5px,1vh,9px);flex:1;min-height:0}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e4b5c2;font-size:clamp(9px,1.5vh,11px);letter-spacing:.14em;text-transform:uppercase;flex:0 0 auto}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:0 0 auto}
+.journey span{height:4px;border-radius:9px;background:#35121f;box-shadow:inset 0 1px 2px #0008;transition:background .35s,box-shadow .35s,transform .35s}
+.journey span.past{background:#a51a42}
+.journey span.inactive{opacity:.28}
+.journey span.current{background:linear-gradient(90deg,#e21a50,#ff9bb5);box-shadow:0 0 12px #ff315f;transform:scaleY(1.8)}
+.scoreline{display:flex;justify-content:space-between;gap:8px;flex:0 0 auto;color:#d9a9b8;font-size:clamp(8px,1.35vh,10px);letter-spacing:.04em}
+.scoreline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.streak{color:#ffc0d0;font-weight:800;text-shadow:0 0 12px #ff315f88}
 .pill{border:1px solid #8b2b4b;background:#260b17;padding:7px 11px;border-radius:99px;white-space:nowrap;box-shadow:0 0 14px #d31c4b20}
 .progress{height:5px;background:#32121e;border-radius:9px;overflow:hidden;flex:0 0 auto;box-shadow:inset 0 1px 3px #000}
 .progress>i{display:block;height:100%;background:linear-gradient(90deg,#8f092d,#ff315f,#ffc0d0);width:0%;transition:width .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px #ff315f}
@@ -56,9 +64,20 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 .actions button:active,.primary:active,.next:active{transform:scale(.96);filter:brightness(1.25)}
 .next{width:100%;min-height:clamp(45px,6.7vh,56px);padding:11px;background:linear-gradient(100deg,#f5dce3,#e9b8c6);color:#250b14;border-radius:13px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;flex:0 0 auto;box-shadow:0 8px 25px #0005;animation:rise .35s ease both}
 .result{text-align:center;color:#ffc2d0;font-size:clamp(10px,1.7vh,13px);min-height:16px;flex:0 0 auto;animation:fade .3s ease both}
-.footer{display:flex;justify-content:space-between;align-items:center;color:#b08b98;font-size:clamp(9px,1.5vh,11px);padding:1px 2px;flex:0 0 auto}
+.footer{display:flex;justify-content:flex-end;align-items:center;color:#b08b98;font-size:clamp(9px,1.5vh,11px);padding:1px 2px;flex:0 0 auto}
 .modal{position:fixed;inset:0;background:#000d;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;animation:fade .2s ease}
 .modal .panel{max-width:440px;width:100%}
+.finish-title{font-family:Georgia,serif;font-size:clamp(30px,6vh,46px);font-weight:400;margin:0 0 8px;text-align:center;text-shadow:0 0 24px #ff315f88}
+.finish-sub{text-align:center;color:#e7b7c5;margin:0 0 18px}
+.finish-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.finish-score div{padding:13px 9px;border:1px solid #82304d;border-radius:13px;background:#0d070c;text-align:center}
+.finish-score strong{display:block;font-family:Georgia,serif;font-size:26px;font-weight:400;color:#ff8eaa}
+.finish-score small{display:block;color:#d5a9b7;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.intro-overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#591329f5,#090508 72%);animation:introFade .95s ease both;pointer-events:none}
+.intro-overlay strong{display:block;font-family:Georgia,serif;font-size:clamp(35px,8vw,64px);font-weight:400;letter-spacing:.04em;text-shadow:0 0 30px #ff315f99;animation:introTitle .95s cubic-bezier(.2,.8,.2,1) both}
+.intro-overlay small{display:block;margin-top:12px;color:#e9afc0;letter-spacing:.3em;text-transform:uppercase;font-size:10px}
+@keyframes introFade{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
+@keyframes introTitle{0%{opacity:0;transform:translateY(18px) scale(.94);filter:blur(8px)}35%,75%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}100%{opacity:0;transform:translateY(-8px) scale(1.04)}}
 @keyframes cardFlip{0%{opacity:0;transform:rotateY(-75deg) scale(.88);filter:brightness(1.8) blur(4px)}55%{opacity:1;transform:rotateY(12deg) scale(1.015);filter:brightness(1.2) blur(0)}100%{opacity:1;transform:rotateY(0) scale(1);filter:brightness(1)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -73,7 +92,9 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
  .logo{font-size:clamp(27px,6vh,40px)}
  .tag{margin-top:1px}
  .panel{padding:11px 13px}
- .game{gap:4px}
+ .game{gap:3px}
+ .journey span{height:3px}
+ .scoreline{font-size:8px}
  .card{padding:9px 13px}
  .card h2{font-size:clamp(20px,4.6vh,32px);margin:7px 0}
  .ornament{margin:4px 0}
@@ -86,7 +107,7 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
  header{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
  .brand{display:none}.logo{font-size:29px}.tag{font-size:9px;margin:0}
  .game{display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:auto 4px minmax(0,1fr) auto auto;column-gap:14px;row-gap:5px}
- .topline,.progress{grid-column:1/-1}
+ .topline,.journey,.scoreline,.progress{grid-column:1/-1}
  .card-wrap{grid-column:1;grid-row:3}
  .actions,.next{grid-column:2;align-self:center}
  .result{grid-column:2;align-self:end}
@@ -114,6 +135,8 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 </section>
 <section id="game" class="game hidden">
 <div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 120</span></div>
+<div class="journey" id="journey" aria-label="Progress through the six challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="scoreline"><span id="scoreOne">PLAYER ONE · 0 SIN / 0 SIP</span><span id="scoreTwo">PLAYER TWO · 0 SIN / 0 SIP</span><span id="streak" class="streak">✦ NO STREAK</span></div>
 <div class="progress"><i id="bar"></i></div>
 <div class="card-wrap"><article class="card">
 <div class="eyebrow" id="category">THE SPARK</div><div class="ornament">✦ ✦ ✦</div>
@@ -122,10 +145,11 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 <div class="actions" id="choices"><button class="done" id="completed">✓ I DID IT · SIN</button><button class="sip" id="declined">I DIDN'T · SIP</button></div>
 <div id="result" class="result" aria-live="polite"></div>
 <button class="next hidden" id="next">Next challenge</button>
-<div class="footer"><span id="score">SINS 0 · SIPS 0</span><button class="secondary" id="end">End game</button></div>
+<div class="footer"><button class="secondary" id="end">End game</button></div>
 </section>
 </main>
 <div id="confirm" class="modal hidden"><div class="panel"><h2>End this game?</h2><p class="sub">Your current scores will be cleared when you return to setup.</p><button class="primary" id="yesEnd">End game</button><button class="secondary" style="width:100%;margin-top:10px" id="keep">Keep playing</button></div></div>
+<div id="finish" class="modal hidden"><div class="panel"><h2 class="finish-title">The evening is yours.</h2><p id="finishMessage" class="finish-sub">Every challenge has been played.</p><div class="finish-score"><div><strong id="finalOne">0</strong><small id="finalOneName">Player One · Sins</small></div><div><strong id="finalTwo">0</strong><small id="finalTwoName">Player Two · Sins</small></div></div><p id="finalDetails" class="sub" style="text-align:center"></p><button class="primary" id="replay">Play again</button><button class="secondary" id="newSetup" style="width:100%;margin-top:10px">Change players / settings</button></div></div>
 <script>
 const decks = [
 ["The Spark",[
@@ -262,14 +286,71 @@ const decks = [
 ]]
 ];
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
-let cards=[],index=0,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],turn=0,locked=false;
+let cards=[],activeLevels=[],index=0,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function showCard(){locked=false;const cardEl=document.querySelector(".card");cardEl.classList.remove("deal");void cardEl.offsetWidth;cardEl.classList.add("deal");$("choices").classList.remove("hidden");$("next").classList.add("hidden");$("result").textContent="";let c=cards[index];$("turn").textContent=players[turn].toUpperCase()+"'S TURN";$("count").textContent=`CARD ${index+1} / ${cards.length}`;$("bar").style.width=(index/cards.length*100)+"%";$("category").textContent=c.category.toUpperCase();$("challenge").textContent=c.text;$("hint").textContent="Complete the challenge and earn a SIN. Refuse it and take a SIP. Keep it consensual, keep it fun.";$("score").textContent=`SINS ${scores[0]+scores[1]} · SIPS ${sips[0]+sips[1]}`}
-function start(){players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];let mode=$("pace").value;let selected=all.filter(c=>mode==="all"||(mode==="warm"&&c.level<=2)||(mode==="hot"&&c.level>=2));cards=shuffle([...selected]);index=0;scores=[0,0];sips=[0,0];turn=0;$("setup").classList.add("hidden");$("game").classList.remove("hidden");showCard()}
-function choose(done){if(locked)return;locked=true;if(done){scores[turn]++;$("result").textContent=players[turn]+" completed the sin. No sip."; }else{sips[turn]++;$("result").textContent=players[turn]+" didn't complete the challenge. Take your sip."}$("choices").classList.add("hidden");$("next").classList.remove("hidden");$("score").textContent=`SINS ${scores[0]+scores[1]} · SIPS ${sips[0]+sips[1]}`}
-$("start").addEventListener("click",start);$("completed").addEventListener("click",()=>choose(true));$("declined").addEventListener("click",()=>choose(false));
-$("next").addEventListener("click",()=>{index++;turn=1-turn;if(index>=cards.length){document.querySelector(".card").classList.remove("deal");void document.querySelector(".card").offsetWidth;document.querySelector(".card").classList.add("deal");$("category").textContent="THE EVENING IS YOURS";$("challenge").textContent="You've played the whole deck."; $("hint").textContent=`${players[0]}: ${scores[0]} sins · ${sips[0]} sips. ${players[1]}: ${scores[1]} sins · ${sips[1]} sips.`;$("choices").classList.add("hidden");$("next").textContent="Play again";$("next").onclick=()=>{ $("game").classList.add("hidden");$("setup").classList.remove("hidden");$("next").textContent="Next challenge";$("next").onclick=null};return}showCard()});
-$("end").addEventListener("click",()=>$("confirm").classList.remove("hidden"));$("keep").addEventListener("click",()=>$("confirm").classList.add("hidden"));$("yesEnd").addEventListener("click",()=>{ $("confirm").classList.add("hidden");$("game").classList.add("hidden");$("setup").classList.remove("hidden")});
+function updateScores(){
+  $("scoreOne").textContent=`${players[0].toUpperCase()} · ${scores[0]} SIN / ${sips[0]} SIP`;
+  $("scoreTwo").textContent=`${players[1].toUpperCase()} · ${scores[1]} SIN / ${sips[1]} SIP`;
+  $("streak").textContent=streaks[turn]>1?`✦ ${streaks[turn]} SIN STREAK`:`✦ ${streaks[turn]||0} STREAK`;
+}
+function updateJourney(){
+  const activeLevel=cards[index]?.level??5;
+  [...$("journey").children].forEach((segment,i)=>{
+    segment.className=!activeLevels.includes(i)?"inactive":i<activeLevel?"past":i===activeLevel?"current":"";
+  });
+}
+function showCard(){
+  locked=false;
+  const cardEl=document.querySelector(".card");
+  cardEl.classList.remove("deal");void cardEl.offsetWidth;cardEl.classList.add("deal");
+  $("choices").classList.remove("hidden");$("next").classList.add("hidden");$("next").textContent="Next challenge";$("result").textContent="";
+  const c=cards[index];
+  $("turn").textContent=players[turn].toUpperCase()+"'S TURN";
+  $("count").textContent=`CARD ${index+1} / ${cards.length}`;
+  $("bar").style.width=((index+1)/cards.length*100)+"%";
+  $("category").textContent=c.category.toUpperCase();
+  $("challenge").textContent=c.text;
+  $("hint").textContent="Complete the challenge and earn a SIN. Refuse it and take a SIP. Keep it consensual, keep it fun.";
+  updateJourney();updateScores();
+}
+function start(){
+  players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];
+  const mode=$("pace").value;
+  // Shuffle within each category so the evening naturally builds through all six stages.
+  activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
+  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))) : []);
+  index=0;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
+  $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
+  const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
+  document.body.appendChild(intro);
+  showCard();
+  window.setTimeout(()=>intro.remove(),980);
+}
+function choose(done){
+  if(locked)return;locked=true;
+  if(done){scores[turn]++;streaks[turn]++;$("result").textContent=players[turn]+" completed the sin. No sip.";}
+  else{sips[turn]++;streaks[turn]=0;$("result").textContent=players[turn]+" didn't complete the challenge. Take your sip.";}
+  $("choices").classList.add("hidden");$("next").classList.remove("hidden");updateScores();
+  if(streaks[turn]>=3){$("result").textContent+=` ✦ ${streaks[turn]} SIN STREAK!`;}
+}
+function finishGame(){
+  $("game").classList.add("hidden");
+  const winner=scores[0]===scores[1]?"It's a tie.":scores[0]>scores[1]?`${players[0]} takes the crown.`:`${players[1]} takes the crown.`;
+  $("finishMessage").textContent=winner;
+  $("finalOne").textContent=scores[0];$("finalTwo").textContent=scores[1];
+  $("finalOneName").textContent=players[0]+" · Sins";$("finalTwoName").textContent=players[1]+" · Sins";
+  $("finalDetails").textContent=`${players[0]} took ${sips[0]} sips. ${players[1]} took ${sips[1]} sips. ${cards.length} challenges played.`;
+  $("finish").classList.remove("hidden");
+}
+$("start").addEventListener("click",start);
+$("completed").addEventListener("click",()=>choose(true));
+$("declined").addEventListener("click",()=>choose(false));
+$("next").addEventListener("click",()=>{index++;turn=1-turn;if(index>=cards.length){finishGame();return;}showCard();});
+$("replay").addEventListener("click",start);
+$("newSetup").addEventListener("click",()=>{$("finish").classList.add("hidden");$("setup").classList.remove("hidden");});
+$("end").addEventListener("click",()=>$("confirm").classList.remove("hidden"));
+$("keep").addEventListener("click",()=>$("confirm").classList.add("hidden"));
+$("yesEnd").addEventListener("click",()=>{$("confirm").classList.add("hidden");$("game").classList.add("hidden");$("setup").classList.remove("hidden");});
 </script>
 </body></html>
