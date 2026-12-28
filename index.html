@@ -117,6 +117,65 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .wheel-panel{text-align:center;max-width:480px!important}.wheel-kicker{font-size:10px;letter-spacing:.24em;color:#e9a9bb;text-transform:uppercase}.wheel-title{font-family:Georgia,serif;font-weight:400;font-size:clamp(27px,5vh,38px);margin:4px 0 16px}.wheel-stage{position:relative;width:min(68vw,310px);aspect-ratio:1;margin:0 auto 14px}.wheel-pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);color:#ffe2a8;font-size:27px;text-shadow:0 2px 8px #000}.wheel-disc{width:100%;height:100%;border-radius:50%;border:5px solid #f0c5b5;box-shadow:0 0 0 5px #5c1830,0 0 35px #ed1e5266;background:conic-gradient(#8e1236 0deg 45deg,#260b18 45deg 90deg,#a91943 90deg 135deg,#260b18 135deg 180deg,#8e1236 180deg 225deg,#260b18 225deg 270deg,#a91943 270deg 315deg,#260b18 315deg 360deg);position:relative;transition:transform 4s cubic-bezier(.12,.78,.12,1);}.wheel-disc span{position:absolute;left:50%;top:50%;width:28%;font-size:clamp(8px,1.5vh,11px);font-weight:900;line-height:1.15;color:#ffe4ec;text-shadow:0 1px 4px #000;text-align:center;transform-origin:center}.wheel-disc span:nth-child(1){transform:translate(-50%,-50%) rotate(22.5deg) translateY(-105px)}.wheel-disc span:nth-child(2){transform:translate(-50%,-50%) rotate(67.5deg) translateY(-105px)}.wheel-disc span:nth-child(3){transform:translate(-50%,-50%) rotate(112.5deg) translateY(-105px)}.wheel-disc span:nth-child(4){transform:translate(-50%,-50%) rotate(157.5deg) translateY(-105px)}.wheel-disc span:nth-child(5){transform:translate(-50%,-50%) rotate(202.5deg) translateY(-105px)}.wheel-disc span:nth-child(6){transform:translate(-50%,-50%) rotate(247.5deg) translateY(-105px)}.wheel-disc span:nth-child(7){transform:translate(-50%,-50%) rotate(292.5deg) translateY(-105px)}.wheel-disc span:nth-child(8){transform:translate(-50%,-50%) rotate(337.5deg) translateY(-105px)}.wheel-result{min-height:44px;color:#ffd1dd;line-height:1.35;font-size:14px}.wheel-panel button:disabled{opacity:.4;cursor:default}@media(max-width:420px){.wheel-disc span:nth-child(n){transform-origin:center}.wheel-disc span:nth-child(1){transform:translate(-50%,-50%) rotate(22.5deg) translateY(-31vw)}.wheel-disc span:nth-child(2){transform:translate(-50%,-50%) rotate(67.5deg) translateY(-31vw)}.wheel-disc span:nth-child(3){transform:translate(-50%,-50%) rotate(112.5deg) translateY(-31vw)}.wheel-disc span:nth-child(4){transform:translate(-50%,-50%) rotate(157.5deg) translateY(-31vw)}.wheel-disc span:nth-child(5){transform:translate(-50%,-50%) rotate(202.5deg) translateY(-31vw)}.wheel-disc span:nth-child(6){transform:translate(-50%,-50%) rotate(247.5deg) translateY(-31vw)}.wheel-disc span:nth-child(7){transform:translate(-50%,-50%) rotate(292.5deg) translateY(-31vw)}.wheel-disc span:nth-child(8){transform:translate(-50%,-50%) rotate(337.5deg) translateY(-31vw)}}
+
+/* VISUAL UPGRADE: Velvet & Gold editorial theme */
+:root{--bg:#080609;--panel:#171018;--red:#a90d36;--bright:#ed315d;--muted:#c7aeb5;--gold:#d8b77a;--gold-soft:#f0dfbd}
+html,body{background:#080609;font-family:Inter,"Avenir Next",system-ui,-apple-system,sans-serif;letter-spacing:.005em}
+body:before{inset:-20%;background:radial-gradient(ellipse at 50% 0%,#5b172d88 0%,#27101d77 27%,transparent 63%),radial-gradient(ellipse at 8% 88%,#6e17301c,transparent 35%);animation:backdropPulse 10s ease-in-out infinite alternate}
+body:after{inset:0;opacity:.24;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");background-size:180px 180px;animation:none}
+.app{width:min(760px,100%);gap:clamp(8px,1.4vh,13px)}
+header{padding:clamp(5px,1.2vh,11px) 0 8px;position:relative}
+header:after{content:"✦     ━━━━━━━━━━━━━     ✦";display:block;color:var(--gold);font-size:9px;letter-spacing:.34em;opacity:.8;margin-top:10px}
+.brand{font-size:10px;letter-spacing:.55em;color:var(--gold);font-weight:650}
+.logo{font-family:"Bodoni  Moda",Didot,Georgia,serif;font-size:clamp(38px,8vh,72px);letter-spacing:.075em;font-weight:400;text-shadow:0 5px 30px #b60e3b66,0 0 70px #a50e3433}
+.logo span{color:var(--gold-soft);font-style:italic}
+.tag{color:#d8bfc5;font-size:9px;letter-spacing:.38em;margin-top:7px}
+.panel{background:linear-gradient(145deg,rgba(35,20,29,.97),rgba(12,9,13,.985));border:1px solid #94704d88;border-radius:20px;padding:clamp(18px,3.2vh,28px);box-shadow:0 24px 80px #000c,0 0 0 1px #ffffff08,inset 0 1px #fff1;position:relative}
+.panel:before{content:"";position:absolute;inset:7px;border:1px solid #d8b77a25;border-radius:14px;pointer-events:none}
+.setup h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:clamp(27px,4.4vh,36px);letter-spacing:.01em}
+.sub{color:#c9b2b9;font-size:clamp(12px,1.75vh,14px)}
+label{color:var(--gold);font-size:9px;letter-spacing:.22em;font-weight:700}
+input,select{background:linear-gradient(180deg,#100c11,#0b080c)!important;border:1px solid #75533f!important;border-radius:10px!important;box-shadow:inset 0 1px 5px #0008;color:#fff}
+input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8b77a20,0 0 18px #d8b77a18}
+.primary{background:linear-gradient(110deg,#6e102b,#b81742 55%,#7e102f);border:1px solid #e2b77d88;border-radius:10px;color:#fff5e8;letter-spacing:.2em;font-size:11px;box-shadow:0 8px 30px #a10d3544,inset 0 1px #fff3;animation:buttonGlow 3.5s ease-in-out infinite}
+.secondary{background:linear-gradient(145deg,#211821,#100c11);border:1px solid #806044;color:#ead7c2;border-radius:10px;font-size:10px;letter-spacing:.08em}
+.small{color:#aa969d;font-size:10px}
+.game{gap:clamp(7px,1.2vh,11px)}
+.topline{color:#dfc9ce;font-size:9px;letter-spacing:.2em}
+.pill{background:#21151d;border:1px solid #94704d88;color:#f1dfc4;box-shadow:0 3px 15px #0008}
+.journey{gap:6px}
+.journey span{height:3px;background:#34232c}
+.journey span.past{background:#9d2448}
+.journey span.current{background:linear-gradient(90deg,#d8b77a,#f2d8a7);box-shadow:0 0 12px #d8b77a88}
+.scoreline{color:#c8b2b8;font-size:9px}
+.streak{color:#f0d7a7;text-shadow:0 0 12px #d8b77a55}
+.progress{height:3px;background:#2d2028}
+.progress>i{background:linear-gradient(90deg,#7e1535,#bd2850,#e2c18a);box-shadow:0 0 12px #d8b77a66}
+.card{border-radius:20px;border:1px solid #b28a5b;background:radial-gradient(ellipse at 50% 0%,#542238 0%,#2a1723 43%,#100c12 100%);box-shadow:0 28px 90px #000d,0 0 0 1px #d8b77a22,0 0 55px #8c1b3b22,inset 0 1px #fff2;padding:clamp(22px,4.5vh,42px) clamp(18px,5vw,40px)}
+.card:before{inset:13px;border:1px solid #d8b77a55;border-radius:12px;z-index:0}
+.card:after{background:#c12c5230;filter:blur(80px);top:-70%}
+.eyebrow{color:#e4c58e;font-size:9px;letter-spacing:.48em;font-weight:700}
+.card h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:clamp(28px,6vh,52px);line-height:1.08;letter-spacing:-.015em;text-shadow:0 3px 28px #000b}
+.card .hint{color:#d8c1c8;font-size:12px;letter-spacing:.02em}
+.ornament{color:var(--gold);font-size:20px;letter-spacing:.7em;text-shadow:0 0 18px #d8b77a55}
+.done,.sip{border-radius:10px;min-height:clamp(50px,7.5vh,64px);font-size:11px;letter-spacing:.13em}
+.done{background:linear-gradient(110deg,#77112e,#c41d49 58%,#8c1233);border:1px solid #e5b77d99;color:#fff7ed;box-shadow:0 8px 28px #a20e3b55,inset 0 1px #fff3}
+.sip{background:linear-gradient(145deg,#21151d,#100c11);border:1px solid #9a5368;color:#f1d8df;box-shadow:0 8px 25px #0008,inset 0 1px #fff1}
+.next{background:linear-gradient(105deg,#e7d5b8,#c5a77d);color:#21151a;border-radius:10px;font-size:11px;letter-spacing:.2em;box-shadow:0 8px 28px #0008}
+.result{color:#e6c98f}
+.footer .secondary{padding:9px 13px}
+.modal{background:#050306eF;backdrop-filter:blur(18px)}
+.modal .panel{border-color:#b18a5b;background:linear-gradient(145deg,#281722,#100c12)}
+.finish-title,.wheel-title{font-family:"Bodoni Moda",Didot,Georgia,serif;color:#f3e4d0;text-shadow:0 0 26px #b51b4666}
+.finish-score div{border-color:#806044;background:#100c11}
+.finish-score strong{color:#e3c28b}
+.wheel-disc{border-color:#e5c38e;box-shadow:0 0 0 5px #3d1b2a,0 0 45px #c52a5066,inset 0 0 20px #0008}
+.wheel-pointer{color:#f2d6a1}
+.wheel-result{color:#ead3b5}
+@keyframes buttonGlow{0%,100%{box-shadow:0 8px 25px #a20e3b33,inset 0 1px #fff3}50%{box-shadow:0 8px 35px #c41d4966,inset 0 1px #fff5}}
+@media(max-height:650px){header:after{margin-top:4px}.logo{font-size:clamp(30px,6vh,44px)}.panel:before{inset:5px}.card h2{font-size:clamp(23px,4.8vh,36px)}}
+@media(orientation:landscape) and (max-height:520px){header:after{display:none}}
+
 </style>
 </head>
 <body>
