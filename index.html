@@ -206,6 +206,8 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <div class="actions" id="choices"><button class="done" id="completed">✓ I DID IT · SIN</button><button class="sip" id="declined">I DIDN'T · SIP</button></div>
 <div id="result" class="result" aria-live="polite"></div>
 <button class="next hidden" id="next">Next challenge</button>
+<button class="secondary hidden" id="fastForward" style="width:100%;margin-top:8px;border-color:#b99565;color:#f0d9b5">⇧ Fast-forward to next category</button>
+<p class="small hidden" id="fastForwardNote" style="text-align:center;margin:5px 0 0">Skip the remaining cards in this category and move up a level.</p>
 <div class="footer" style="justify-content:space-between;gap:8px"><button class="secondary" id="manualWheel" disabled>Wheel of Temptation</button><button class="secondary" id="end">End game</button></div>
 </section>
 </main>
@@ -424,6 +426,7 @@ function updateJourney(){
 }
 function showCard(){
   locked=false;
+  $("fastForward").classList.add("hidden");$("fastForwardNote").classList.add("hidden");
   const cardEl=document.querySelector(".card");
   cardEl.classList.remove("deal");void cardEl.offsetWidth;cardEl.classList.add("deal");
   $("choices").classList.remove("hidden");$("next").classList.add("hidden");$("next").textContent="Next challenge";$("result").textContent="";
@@ -466,7 +469,11 @@ function choose(done){
   }
   nextEffect=null;
   if(wildAfterNext){queuedWild=true;wildAfterNext=false;}
-  $("choices").classList.add("hidden");$("next").classList.remove("hidden");$("manualWheel").disabled=false;updateScores();
+  $("choices").classList.add("hidden");$("next").classList.remove("hidden");$("manualWheel").disabled=false;
+  const currentLevel=cards[index].level;
+  const nextCard=cards.slice(index+1).find(c=>c.level>currentLevel);
+  if(nextCard){$("fastForward").textContent="⇧ Fast-forward to "+nextCard.category;$("fastForward").classList.remove("hidden");$("fastForwardNote").classList.remove("hidden");}
+  updateScores();
   if(streaks[turn]>=3){$("result").textContent+=` ✦ ${streaks[turn]} SIN STREAK!`;}
 }
 const wheelOutcomes=[
@@ -512,7 +519,20 @@ function finishGame(){
 $("start").addEventListener("click",start);
 $("completed").addEventListener("click",()=>choose(true));
 $("declined").addEventListener("click",()=>choose(false));
-$("next").addEventListener("click",()=>{index++;if(swapNext){swapNext=false;}else{turn=1-turn;}if(index>=cards.length){finishGame();return;}if(wheelCadence>0&&answered%wheelCadence===0){openWheel(true);}else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}});
+function advanceChallenge(skipCategory=false){
+  if(skipCategory){
+    const currentLevel=cards[index].level;
+    const nextPos=cards.findIndex((c,i)=>i>index&&c.level>currentLevel);
+    if(nextPos>index+1)cards.splice(index+1,nextPos-index-1);
+  }
+  index++;
+  if(swapNext){swapNext=false;}else{turn=1-turn;}
+  if(index>=cards.length){finishGame();return;}
+  if(wheelCadence>0&&answered%wheelCadence===0){openWheel(true);}
+  else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}
+}
+$("next").addEventListener("click",()=>advanceChallenge(false));
+$("fastForward").addEventListener("click",()=>advanceChallenge(true));
 $("manualWheel").addEventListener("click",()=>openWheel(false));
 $("spinWheel").addEventListener("click",spinWheel);
 $("wheelContinue").addEventListener("click",closeWheel);
