@@ -212,6 +212,7 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 </section>
 </main>
 <div id="wheelModal" class="modal hidden"><div class="panel wheel-panel"><p class="wheel-kicker">THE FATE OF THE NEXT CHALLENGE</p><h2 class="wheel-title">Wheel of Temptation</h2><div class="wheel-stage"><div class="wheel-pointer">▼</div><div id="wheelDisc" class="wheel-disc"><span>DOUBLE<br>TROUBLE</span><span>TRIPLE<br>THREAT</span><span>SWAP<br>IT</span><span>BOTH<br>IN</span><span>YOUR<br>CHOICE</span><span>WILD<br>CARD</span><span>LUCKY<br>ESCAPE</span><span>RAISE THE<br>STAKES</span></div></div><p id="wheelResult" class="wheel-result" aria-live="polite">Give it a spin.</p><button class="primary" id="spinWheel">Spin the wheel</button><button class="secondary" id="wheelContinue" style="width:100%;margin-top:10px" disabled>Continue</button></div></div>
+<div id="skipConfirm" class="modal hidden"><div class="panel"><h2 id="skipConfirmTitle">Move up a level?</h2><p class="sub" id="skipConfirmText">This will skip the remaining challenges in this category. Are you sure?</p><button class="primary" id="confirmFastForward">Yes, fast-forward</button><button class="secondary" style="width:100%;margin-top:10px" id="cancelFastForward">Stay in this category</button></div></div>
 <div id="confirm" class="modal hidden"><div class="panel"><h2>End this game?</h2><p class="sub">Your current scores will be cleared when you return to setup.</p><button class="primary" id="yesEnd">End game</button><button class="secondary" style="width:100%;margin-top:10px" id="keep">Keep playing</button></div></div>
 <div id="finish" class="modal hidden"><div class="panel"><h2 class="finish-title">The evening is yours.</h2><p id="finishMessage" class="finish-sub">Every challenge has been played.</p><div class="finish-score"><div><strong id="finalOne">0</strong><small id="finalOneName">Player One · Sins</small></div><div><strong id="finalTwo">0</strong><small id="finalTwoName">Player Two · Sins</small></div></div><p id="finalDetails" class="sub" style="text-align:center"></p><button class="primary" id="replay">Play again</button><button class="secondary" id="newSetup" style="width:100%;margin-top:10px">Change players / settings</button></div></div>
 <script>
@@ -532,7 +533,19 @@ function advanceChallenge(skipCategory=false){
   else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}
 }
 $("next").addEventListener("click",()=>advanceChallenge(false));
-$("fastForward").addEventListener("click",()=>advanceChallenge(true));
+$("fastForward").addEventListener("click",()=>{
+  const currentLevel=cards[index]?.level;
+  const nextCard=cards.slice(index+1).find(c=>c.level>currentLevel);
+  if(!nextCard)return;
+  $("skipConfirmTitle").textContent="Fast-forward to "+nextCard.category+"?";
+  $("skipConfirmText").textContent="You'll skip the remaining challenges in "+cards[index].category+" and move straight to "+nextCard.category+". Your scores and sip totals will stay the same. Are you sure?";
+  $("skipConfirm").classList.remove("hidden");
+});
+$("confirmFastForward").addEventListener("click",()=>{
+  $("skipConfirm").classList.add("hidden");
+  advanceChallenge(true);
+});
+$("cancelFastForward").addEventListener("click",()=>$("skipConfirm").classList.add("hidden"));
 $("manualWheel").addEventListener("click",()=>openWheel(false));
 $("spinWheel").addEventListener("click",spinWheel);
 $("wheelContinue").addEventListener("click",closeWheel);
