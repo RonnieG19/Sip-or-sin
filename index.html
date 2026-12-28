@@ -116,6 +116,7 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+.wheel-panel{text-align:center;max-width:480px!important}.wheel-kicker{font-size:10px;letter-spacing:.24em;color:#e9a9bb;text-transform:uppercase}.wheel-title{font-family:Georgia,serif;font-weight:400;font-size:clamp(27px,5vh,38px);margin:4px 0 16px}.wheel-stage{position:relative;width:min(68vw,310px);aspect-ratio:1;margin:0 auto 14px}.wheel-pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);color:#ffe2a8;font-size:27px;text-shadow:0 2px 8px #000}.wheel-disc{width:100%;height:100%;border-radius:50%;border:5px solid #f0c5b5;box-shadow:0 0 0 5px #5c1830,0 0 35px #ed1e5266;background:conic-gradient(#8e1236 0deg 45deg,#260b18 45deg 90deg,#a91943 90deg 135deg,#260b18 135deg 180deg,#8e1236 180deg 225deg,#260b18 225deg 270deg,#a91943 270deg 315deg,#260b18 315deg 360deg);position:relative;transition:transform 4s cubic-bezier(.12,.78,.12,1);}.wheel-disc span{position:absolute;left:50%;top:50%;width:28%;font-size:clamp(8px,1.5vh,11px);font-weight:900;line-height:1.15;color:#ffe4ec;text-shadow:0 1px 4px #000;text-align:center;transform-origin:center}.wheel-disc span:nth-child(1){transform:translate(-50%,-50%) rotate(22.5deg) translateY(-105px)}.wheel-disc span:nth-child(2){transform:translate(-50%,-50%) rotate(67.5deg) translateY(-105px)}.wheel-disc span:nth-child(3){transform:translate(-50%,-50%) rotate(112.5deg) translateY(-105px)}.wheel-disc span:nth-child(4){transform:translate(-50%,-50%) rotate(157.5deg) translateY(-105px)}.wheel-disc span:nth-child(5){transform:translate(-50%,-50%) rotate(202.5deg) translateY(-105px)}.wheel-disc span:nth-child(6){transform:translate(-50%,-50%) rotate(247.5deg) translateY(-105px)}.wheel-disc span:nth-child(7){transform:translate(-50%,-50%) rotate(292.5deg) translateY(-105px)}.wheel-disc span:nth-child(8){transform:translate(-50%,-50%) rotate(337.5deg) translateY(-105px)}.wheel-result{min-height:44px;color:#ffd1dd;line-height:1.35;font-size:14px}.wheel-panel button:disabled{opacity:.4;cursor:default}@media(max-width:420px){.wheel-disc span:nth-child(n){transform-origin:center}.wheel-disc span:nth-child(1){transform:translate(-50%,-50%) rotate(22.5deg) translateY(-31vw)}.wheel-disc span:nth-child(2){transform:translate(-50%,-50%) rotate(67.5deg) translateY(-31vw)}.wheel-disc span:nth-child(3){transform:translate(-50%,-50%) rotate(112.5deg) translateY(-31vw)}.wheel-disc span:nth-child(4){transform:translate(-50%,-50%) rotate(157.5deg) translateY(-31vw)}.wheel-disc span:nth-child(5){transform:translate(-50%,-50%) rotate(202.5deg) translateY(-31vw)}.wheel-disc span:nth-child(6){transform:translate(-50%,-50%) rotate(247.5deg) translateY(-31vw)}.wheel-disc span:nth-child(7){transform:translate(-50%,-50%) rotate(292.5deg) translateY(-31vw)}.wheel-disc span:nth-child(8){transform:translate(-50%,-50%) rotate(337.5deg) translateY(-31vw)}}
 </style>
 </head>
 <body>
@@ -128,13 +129,14 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 <label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
 <label for="pace">Deck intensity</label>
 <select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
-<option value="all">Full deck · all 120 cards</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
+<option value="all">Full deck · all 180 cards</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
 </select>
+<label for="wheelCadence">Wheel of Temptation</label><select id="wheelCadence" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="5">Spin automatically every 5 cards</option><option value="3">Spin automatically every 3 cards</option><option value="10">Spin automatically every 10 cards</option><option value="0">Manual spins only</option></select>
 <button class="primary" id="start">Begin the evening</button>
 <p class="small">Only do what you both genuinely want to do. Either person can stop or change a boundary at any time. A declined challenge means the agreed sip forfeit, but never pressure anyone to drink. Alcohol-free sips work just as well.</p>
 </section>
 <section id="game" class="game hidden">
-<div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 180</span></div>
+<div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 120</span></div>
 <div class="journey" id="journey" aria-label="Progress through the six challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="scoreline"><span id="scoreOne">PLAYER ONE · 0 SIN / 0 SIP</span><span id="scoreTwo">PLAYER TWO · 0 SIN / 0 SIP</span><span id="streak" class="streak">✦ NO STREAK</span></div>
 <div class="progress"><i id="bar"></i></div>
@@ -145,9 +147,10 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 <div class="actions" id="choices"><button class="done" id="completed">✓ I DID IT · SIN</button><button class="sip" id="declined">I DIDN'T · SIP</button></div>
 <div id="result" class="result" aria-live="polite"></div>
 <button class="next hidden" id="next">Next challenge</button>
-<div class="footer"><button class="secondary" id="end">End game</button></div>
+<div class="footer" style="justify-content:space-between;gap:8px"><button class="secondary" id="manualWheel" disabled>Wheel of Temptation</button><button class="secondary" id="end">End game</button></div>
 </section>
 </main>
+<div id="wheelModal" class="modal hidden"><div class="panel wheel-panel"><p class="wheel-kicker">THE FATE OF THE NEXT CHALLENGE</p><h2 class="wheel-title">Wheel of Temptation</h2><div class="wheel-stage"><div class="wheel-pointer">▼</div><div id="wheelDisc" class="wheel-disc"><span>DOUBLE<br>TROUBLE</span><span>TRIPLE<br>THREAT</span><span>SWAP<br>IT</span><span>BOTH<br>IN</span><span>YOUR<br>CHOICE</span><span>WILD<br>CARD</span><span>LUCKY<br>ESCAPE</span><span>RAISE THE<br>STAKES</span></div></div><p id="wheelResult" class="wheel-result" aria-live="polite">Give it a spin.</p><button class="primary" id="spinWheel">Spin the wheel</button><button class="secondary" id="wheelContinue" style="width:100%;margin-top:10px" disabled>Continue</button></div></div>
 <div id="confirm" class="modal hidden"><div class="panel"><h2>End this game?</h2><p class="sub">Your current scores will be cleared when you return to setup.</p><button class="primary" id="yesEnd">End game</button><button class="secondary" style="width:100%;margin-top:10px" id="keep">Keep playing</button></div></div>
 <div id="finish" class="modal hidden"><div class="panel"><h2 class="finish-title">The evening is yours.</h2><p id="finishMessage" class="finish-sub">Every challenge has been played.</p><div class="finish-score"><div><strong id="finalOne">0</strong><small id="finalOneName">Player One · Sins</small></div><div><strong id="finalTwo">0</strong><small id="finalTwoName">Player Two · Sins</small></div></div><p id="finalDetails" class="sub" style="text-align:center"></p><button class="primary" id="replay">Play again</button><button class="secondary" id="newSetup" style="width:100%;margin-top:10px">Change players / settings</button></div></div>
 <script>
@@ -172,18 +175,17 @@ const decks = [
 "Give your partner a slow kiss while holding their face in your hands.",
 "Kiss your partner's collarbone and shoulders.",
 "Pull your partner onto your lap and share a long kiss.",
-"Give your partner one minute of uninterrupted kissing. No talking."
-,
-"DIRTY QUESTION: What's one thing I do that instantly turns you on?",
-"PHOTO: Take a playful, suggestive selfie together. Keep it just for the two of you.",
-"THIS OR THAT: Slow teasing kisses or one passionate kiss that takes your breath away?",
-"PERFORM: Give your partner your most convincing seductive look for 20 seconds.",
-"DIRTY QUESTION: What's a fantasy you'd feel comfortable telling me about?",
-"PHOTO: Recreate a romantic or sexy film-poster pose together.",
-"DARE: Choose an outfit your partner owns that you find especially attractive and ask them to wear it.",
-"THIS OR THAT: Would you rather give a massage or receive one tonight?",
-"PERFORM: Flirt with your partner as though you're trying to get their attention across a crowded bar.",
-"WILD: Each write down one cheeky question, swap them and answer honestly."
+"Give your partner one minute of uninterrupted kissing. No talking.",
+"Ask your partner to name the one place they'd most like a lingering kiss tonight, then give them one.",
+"Take a suggestive photo together, keeping it private and within both of your comfort zones.",
+"Hold an ice cube in your mouth, then use the coolness for a slow kiss if your partner wants one.",
+"Give your partner a 30-second lap dance without speaking.",
+"Whisper a cheeky fantasy in your partner's ear, then seal it with a kiss.",
+"Let your partner choose a song and give them your best slow, teasing dance.",
+"Kiss your partner somewhere you have never kissed them before, if they welcome it.",
+"Take turns describing one outfit you would love to see the other wear tonight.",
+"Let your partner guide your hands for 30 seconds, over clothing and within agreed boundaries.",
+"Share a deliberately flirtatious selfie together. No sharing it with anyone else."
 ]],
 ["Getting Closer",[
 "Give your partner a slow massage, including their back, shoulders and thighs.",
@@ -205,18 +207,17 @@ const decks = [
 "Give your partner a teasing kiss, pull away, then make them wait ten seconds for another.",
 "Explore your partner's body with your fingertips for one minute, avoiding their usual obvious spots.",
 "Whisper one thing you'd love to do to your partner, then demonstrate with a kiss.",
-"Give your partner a sensual massage while they keep their eyes closed."
-,
-"PHOTO: Take a mirror photo together in your favourite outfits. Make it look like a private fashion shoot.",
-"DIRTY QUESTION: Is there something you've been curious to try together but haven't brought up?",
-"PERFORM: Give your partner a 30-second private dance.",
-"THIS OR THAT: Blindfolds or being able to watch every reaction?",
-"DARE: Let your partner choose a song for a slow, close dance.",
-"PHOTO: Take a close-up photo of a kiss, capturing only your faces and hands.",
-"DIRTY QUESTION: What's your favourite kind of attention when we're being intimate?",
-"DARE: Use an ice cube to create a cool sensation on your partner's arm, neck or other agreed area.",
-"FANTASY: Invent a playful scenario for the two of you and decide who plays each role.",
-"WILD: Your partner chooses one accessory or item of clothing for you to incorporate into the next challenge."
+"Give your partner a sensual massage while they keep their eyes closed.",
+"Let your partner choose a texture or sensation, such as a soft fabric or cool fingertips, for a 60-second tease.",
+"Take a private, suggestive photo of your partner, only if they actively want one; agree whether to keep or delete it.",
+"Give your partner a slow striptease, stopping at any point they choose.",
+"Use an ice cube to trace a cool line along your partner's arm, neck or thigh, avoiding sensitive areas.",
+"Ask your partner to choose: a blindfold, a feather-light touch or a slow massage.",
+"Give your partner a 60-second massage while they direct where you focus.",
+"Tell your partner one naughty thought you've had about them recently.",
+"Let your partner choose a favourite piece of clothing for you to wear or model.",
+"Take turns giving each other a slow kiss while one hand stays exactly where the other places it.",
+"Let your partner choose a toy or sensation you'd both be comfortable exploring another time."
 ]],
 ["Turn Up the Heat",[
 "Give your partner a slow, passionate kiss while your hands explore their body.",
@@ -238,18 +239,17 @@ const decks = [
 "Give your partner a slow kiss on their lower stomach, then ask them to choose what happens next.",
 "Spend 60 seconds exploring your partner's body with kisses, following their reactions and guidance.",
 "Give your partner a sensual massage with extra attention to their hips and thighs.",
-"Choose one intimate place your partner enjoys being kissed and spend a full minute there."
-,
-"PHOTO: Take a tasteful, suggestive photo of your partner in an outfit they choose. No sharing.",
-"DIRTY QUESTION: What's one thing you'd love me to do more often in bed?",
-"DARE: Let your partner use an ice cube held in their mouth to give you a cool, teasing kiss on an agreed area.",
-"TOYS: If you own a vibrator and both want to, let your partner choose where and how to use it, following your guidance.",
-"PERFORM: Give your partner a slow striptease, stopping at whatever level feels fun for both of you.",
-"THIS OR THAT: Being teased for longer or getting straight to what you want?",
-"DIRTY QUESTION: What's the naughtiest place you've imagined us kissing or getting carried away?",
-"DARE: Take turns kissing and gently exploring each other's inner thighs, staying within agreed boundaries.",
-"PHOTO: Create a private boudoir-style portrait using lighting, shadows or a bedsheet.",
-"WILD: Your partner picks a sensation, such as warm breath, cool fingertips or a soft fabric, for a one-minute tease."
+"Choose one intimate place your partner enjoys being kissed and spend a full minute there.",
+"Let your partner use a vibrator on you for one minute, if you both want to and have one available.",
+"Give your partner a one-minute lap dance, letting them choose whether you get closer.",
+"Use an ice cube to tease your partner's inner thigh, stopping well before any area they haven't invited you to touch.",
+"Let your partner guide your hand over their underwear for one minute.",
+"Take a private photo showing only a detail your partner chooses, such as lips, hands or legs.",
+"Give your partner a slow kiss, then ask them to show you where they'd like the next one.",
+"Let your partner choose a sensation: warm hands, cool fingertips or a soft fabric against their skin.",
+"Perform a 30-second striptease to a song chosen by your partner.",
+"Whisper a fantasy scenario and let your partner decide whether to play along for one minute.",
+"Give your partner a minute of intimate attention with hands, following their direction and boundaries."
 ]],
 ["Naughty But Nice",[
 "Give your partner oral pleasure for two minutes, at a pace and intensity they guide.",
@@ -271,18 +271,17 @@ const decks = [
 "Let your partner choose one intimate act from this card: oral, fingering or hand stimulation.",
 "Give your partner a teasing minute of oral attention, stopping when they ask or when the timer ends.",
 "Let your partner guide your hand or mouth to exactly where they want attention.",
-"Give your partner two minutes of uninterrupted intimate attention, using your hands or mouth as agreed."
-,
-"DARE: If you both want to, use your fingers to pleasure your partner intimately for two minutes, guided by their feedback.",
-"ORAL: Give your partner oral pleasure for two minutes, following their guidance and comfort.",
-"TOYS: Bring out a vibrator, if you have one, and let your partner guide a short session.",
-"DIRTY QUESTION: What's your favourite way for me to build anticipation before oral?",
-"DARE: Let your partner guide your hand during intimate touching for two minutes.",
-"PHOTO: Take a suggestive photo together that hints at what happens after the camera is put away.",
-"ORAL: Spend a minute teasing with kisses and your mouth, then let your partner decide whether to continue.",
-"THIS OR THAT: Would you rather take control of the next five minutes or let your partner lead?",
-"TOYS: Choose a toy or sensation you'd both like to explore, agree the boundaries, then give it a try.",
-"FANTASY: Describe a scenario you'd both be excited to act out, then choose one small part to perform."
+"Give your partner two minutes of uninterrupted intimate attention, using your hands or mouth as agreed.",
+"Ask your partner a dirty question: what is one thing they'd love you to do more often? Answer honestly in return.",
+"If you both want to, use a vibrator together for two minutes, with the receiver guiding it.",
+"Give your partner two minutes of oral attention, if mutually wanted, and let them guide you.",
+"Let your partner guide your fingers during a two-minute intimate touching challenge.",
+"Take a suggestive photo for your partner, choosing together what is comfortable to show.",
+"Let your partner sit on your face only if you both actively want that; agree a clear stop signal first.",
+"Take turns sharing one fantasy each. You can keep it as talk or act out a small part together.",
+"Use a cool sensation, such as an ice cube wrapped in a thin cloth, during a one-minute tease.",
+"Give your partner a two-minute sensual hand stimulation challenge, guided by them.",
+"Let your partner choose between oral attention, intimate hand play or a toy, with no pressure to choose any option."
 ]],
 ["No Turning Back",[
 "Give your partner five uninterrupted minutes of oral pleasure, with their guidance.",
@@ -304,18 +303,17 @@ const decks = [
 "Let your partner decide where your hands and mouth go for the next three minutes.",
 "Give your partner a passionate kiss, then move into three minutes of intimate touching they direct.",
 "Take turns giving and receiving pleasure for three minutes each, choosing the activity together.",
-"Make the next five minutes all about your partner's pleasure. They choose the touch, pace and activity."
-,
-"ORAL: If mutually wanted, give your partner five minutes of oral pleasure, letting them guide the pace and pressure.",
-"DARE: Let your partner sit astride your face and guide the experience, only if you've both agreed and are comfortable.",
-"TOYS: Use a vibrator on your partner for three minutes, following their instructions and checking in.",
-"DARE: Give your partner intimate attention with your fingers for three minutes, guided by their feedback.",
-"DIRTY QUESTION: What's one thing you'd love to experience together that we haven't tried yet?",
-"ORAL: Use your mouth to pleasure your partner, then let them decide whether to switch things up.",
-"TOYS: Let your partner choose a toy and show you how they'd like it used.",
-"PERFORM: Give your partner a private, slow striptease and finish with a long kiss.",
-"DARE: Take turns giving and receiving intimate attention for three minutes each, choosing what feels good together.",
-"FANTASY: Pick a fantasy you've both agreed to explore and act out the opening scene."
+"Make the next five minutes all about your partner's pleasure. They choose the touch, pace and activity.",
+"Spend three minutes exploring a sensation your partner chooses, such as a vibrator, soft fabric or cool touch.",
+"Let your partner direct a three-minute intimate session, choosing the pace and what feels good.",
+"Give your partner a slow, confident striptease and finish with a long kiss.",
+"If you both want to, spend two minutes using a vibrator together, with clear guidance and check-ins.",
+"Let your partner choose a fantasy to act out for three minutes, keeping it within agreed limits.",
+"Give your partner three minutes of oral or hand attention, whichever they choose and actively want.",
+"Take turns being in control for two minutes each, with a clear stop signal and agreed boundaries.",
+"Let your partner direct a private photo session, then decide together whether to keep or delete the images.",
+"Try a three-minute combination of kissing, intimate touch and a sensation your partner chooses.",
+"Ask your partner to choose one intimate activity for the next three minutes. Their choice can be a kiss or massage instead."
 ]],
 ["Wild Cards",[
 "Both players remove one item of clothing, if comfortable, then share a 30-second kiss.",
@@ -338,21 +336,20 @@ const decks = [
 "Both players choose one intimate activity and spend two minutes taking turns.",
 "Your partner gets to choose the next three minutes: kissing, touching, oral or massage.",
 "Make up your own naughty challenge. Your partner must agree to it before you begin.",
-"PHOTO: Take a private, intimate photo together. Agree first what is in frame and whether it will be saved.",
-"DOUBLE TROUBLE: Combine a slow striptease with a one-minute lap dance.",
-"ROLE REVERSAL: Swap who usually takes the lead and let the other direct a consensual three-minute challenge.",
-"TOYS: Choose a toy together and let the person receiving decide exactly how it is used.",
-"DIRTY QUESTION: Tell your partner one fantasy you'd like to put on your shared wish list.",
-"ICE BREAKER: Use an ice cube for a playful cool sensation, then switch to warm breath or a warm hand.",
-"ORAL: If you both want to, let your partner choose between receiving oral pleasure or intimate hand stimulation.",
-"PHOTO: Recreate a cheeky album-cover image together, using clothes, sheets or dramatic lighting.",
-"YOUR RULES: Each player names one thing they'd love in the next challenge. Combine both ideas into one.",
-"MYSTERY: Your partner chooses a card type and level, then picks a prompt for you both."
-
+"Truth or tease: ask one dirty question. The other answers or gives a 30-second lap dance.",
+"Photo dare: take a private, suggestive photo together, then agree together whether it stays or is deleted.",
+"Toy time: if you have one and both want to, let your partner choose a toy or sensation for a one-minute challenge.",
+"Ice breaker: use a wrapped ice cube for a brief cool-touch challenge, avoiding sensitive areas.",
+"Role reversal: swap who leads for the next two minutes, staying within agreed boundaries.",
+"Your partner chooses: a slow striptease, a lap dance or a passionate two-minute kiss.",
+"Whisper a fantasy to each other. Choose together whether to act out a small part or leave it to imagination.",
+"Give your partner a two-minute intimate session using hands or mouth, only where invited.",
+"Both in: choose one sensation or touch you both enjoy and explore it together for 90 seconds.",
+"Wildcard choice: your partner picks any category and chooses a challenge from it, or invents one you both approve."
 ]]
 ];
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
-let cards=[],activeLevels=[],index=0,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
+let cards=[],activeLevels=[],index=0,answered=0,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function updateScores(){
@@ -377,7 +374,10 @@ function showCard(){
   $("bar").style.width=((index+1)/cards.length*100)+"%";
   $("category").textContent=c.category.toUpperCase();
   $("challenge").textContent=c.text;
-  $("hint").textContent="Complete the challenge and earn a SIN. Refuse it and take a SIP. Keep it consensual, keep it fun.";
+  let effectText="Complete the challenge and earn a SIN. Refuse it and take a SIP. Keep it consensual, keep it fun.";
+  if(nextEffect){const names={double:"Next refusal: 2 sips.",triple:"Next refusal: 3 sips.",escape:"Next refusal: no sip forfeit.",both:"Both players attempt this challenge.",raise:"Next refusal: 2 sips. The following card is a Wild Card."};effectText+=" ✦ "+(names[nextEffect]||"");}
+  $("hint").textContent=effectText;
+  $("manualWheel").disabled=!locked;
   updateJourney();updateScores();
 }
 function start(){
@@ -386,7 +386,7 @@ function start(){
   // Shuffle within each category so the evening naturally builds through all six stages.
   activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
   cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))) : []);
-  index=0;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
+  index=0;answered=0;wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
   $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
   const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
   document.body.appendChild(intro);
@@ -394,12 +394,53 @@ function start(){
   window.setTimeout(()=>intro.remove(),980);
 }
 function choose(done){
-  if(locked)return;locked=true;
-  if(done){scores[turn]++;streaks[turn]++;$("result").textContent=players[turn]+" completed the sin. No sip.";}
-  else{sips[turn]++;streaks[turn]=0;$("result").textContent=players[turn]+" didn't complete the challenge. Take your sip.";}
-  $("choices").classList.add("hidden");$("next").classList.remove("hidden");updateScores();
+  if(locked)return;locked=true;answered++;
+  if(nextEffect==="both"){
+    if(done){scores[0]++;scores[1]++;streaks[0]++;streaks[1]++;$("result").textContent="Both players completed the shared challenge. Two SINs earned.";}
+    else{sips[0]++;sips[1]++;streaks=[0,0];$("result").textContent="Both players were in. The shared challenge was declined, so each takes one sip.";}
+  } else if(done){scores[turn]++;streaks[turn]++;$("result").textContent=players[turn]+" completed the sin. No sip.";}
+  else{
+    const multiplier=nextEffect==="double"||nextEffect==="raise"?2:nextEffect==="triple"?3:nextEffect==="escape"?0:1;
+    if(multiplier===0){$("result").textContent=players[turn]+" declined. Lucky Escape: no sip this time.";}
+    else {sips[turn]+=multiplier;$("result").textContent=players[turn]+" didn't complete the challenge. Take "+multiplier+" sip"+(multiplier===1?".":"s.");}
+    streaks[turn]=0;
+  }
+  nextEffect=null;
+  if(wildAfterNext){queuedWild=true;wildAfterNext=false;}
+  $("choices").classList.add("hidden");$("next").classList.remove("hidden");$("manualWheel").disabled=false;updateScores();
   if(streaks[turn]>=3){$("result").textContent+=` ✦ ${streaks[turn]} SIN STREAK!`;}
 }
+const wheelOutcomes=[
+ {key:"double",title:"Double Trouble",desc:"The next refusal is worth 2 sips."},
+ {key:"triple",title:"Triple Threat",desc:"The next refusal is worth 3 sips."},
+ {key:"swap",title:"Swap It",desc:"The other player takes the next turn."},
+ {key:"both",title:"Both In",desc:"Treat the next challenge as a joint attempt: complete it together for 2 SINs, or decline together for 1 sip each."},
+ {key:"choice",title:"Your Choice",desc:"Choose the category for the next challenge."},
+ {key:"wild",title:"Wildcard",desc:"The next challenge will be drawn from Wild Cards."},
+ {key:"escape",title:"Lucky Escape",desc:"The next refusal carries no sip forfeit."},
+ {key:"raise",title:"Raise the Stakes",desc:"The next refusal is 2 sips, then the following challenge is a Wild Card."}
+];
+function openWheel(auto=false){if(!locked&&!auto)return;pendingAuto=auto;$("wheelModal").classList.remove("hidden");$("spinWheel").disabled=false;$("wheelContinue").disabled=true;$("wheelResult").textContent="Give it a spin.";$("wheelDisc").style.transform="rotate(0deg)";}
+function spinWheel(){
+  $("spinWheel").disabled=true;
+  let n=Math.floor(Math.random()*wheelOutcomes.length);if(n===lastWheel)n=(n+1+Math.floor(Math.random()*7))%8;lastWheel=n;
+  const outcome=wheelOutcomes[n];const rotation=360*6+(360-n*45-22.5);
+  $("wheelDisc").style.transform=`rotate(${rotation}deg)`;
+  window.setTimeout(()=>{
+    $("wheelResult").innerHTML="<strong>"+outcome.title+"</strong><br>"+outcome.desc;
+    if(outcome.key==="swap"){if(pendingAuto)turn=1-turn;else swapNext=true;}
+    else if(outcome.key==="choice"){
+      const names=activeLevels.map(i=>decks[i][0]);const chosen=window.prompt("Choose the next category:\n"+names.map((x,i)=>(i+1)+". "+x).join("\n"));
+      const nChoice=Number(chosen)-1;const level=activeLevels[nChoice];if(Number.isInteger(nChoice)&&level!==undefined){const targetIndex=pendingAuto?index:index+1;const pos=cards.findIndex((c,i)=>i>targetIndex&&c.level===level);if(pos>targetIndex){[cards[targetIndex],cards[pos]]=[cards[pos],cards[targetIndex]];} }
+    } else if(outcome.key==="wild"){queuedWild=true;}
+    else {nextEffect=outcome.key;}
+    if(outcome.key==="raise")wildAfterNext=true;
+    $("wheelContinue").disabled=false;$("spinWheel").textContent="Spun";
+    updateScores();
+  },4100);
+}
+function closeWheel(){$("wheelModal").classList.add("hidden");$("spinWheel").textContent="Spin the wheel";if(pendingAuto){pendingAuto=false;if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}}
+
 function finishGame(){
   $("game").classList.add("hidden");
   const winner=scores[0]===scores[1]?"It's a tie.":scores[0]>scores[1]?`${players[0]} takes the crown.`:`${players[1]} takes the crown.`;
@@ -412,7 +453,10 @@ function finishGame(){
 $("start").addEventListener("click",start);
 $("completed").addEventListener("click",()=>choose(true));
 $("declined").addEventListener("click",()=>choose(false));
-$("next").addEventListener("click",()=>{index++;turn=1-turn;if(index>=cards.length){finishGame();return;}showCard();});
+$("next").addEventListener("click",()=>{index++;if(swapNext){swapNext=false;}else{turn=1-turn;}if(index>=cards.length){finishGame();return;}if(wheelCadence>0&&answered%wheelCadence===0){openWheel(true);}else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}});
+$("manualWheel").addEventListener("click",()=>openWheel(false));
+$("spinWheel").addEventListener("click",spinWheel);
+$("wheelContinue").addEventListener("click",closeWheel);
 $("replay").addEventListener("click",start);
 $("newSetup").addEventListener("click",()=>{$("finish").classList.add("hidden");$("setup").classList.remove("hidden");});
 $("end").addEventListener("click",()=>$("confirm").classList.remove("hidden"));
