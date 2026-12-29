@@ -178,8 +178,8 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 
 .after-dark-toggle{border-color:#c6a36b;color:#f0dfbd;background:linear-gradient(135deg,#24131b,#120a10);font-size:clamp(9px,1.45vh,11px);padding:9px 11px;letter-spacing:.04em}.after-dark-toggle.on{background:linear-gradient(110deg,#5b1730,#9c2448);box-shadow:0 0 18px #c38b4a44;color:#fff1d4;border-color:#e2c58d}.after-dark-note{font-size:10px;color:#d6bd91;text-align:center;margin:0;flex:0 0 100%}
 
-.challenge-timer{display:none;max-width:260px;margin:12px auto 4px;padding:12px 16px;border:1px solid #b99565;border-radius:14px;background:linear-gradient(135deg,#24131b,#100a10);text-align:center;color:#f0dfbd}
-.challenge-timer.visible{display:block}.challenge-timer strong{display:block;font:600 clamp(25px,5vh,36px) Georgia,serif;color:#f3d69e;letter-spacing:.08em;font-variant-numeric:tabular-nums}.challenge-timer small{display:block;color:#d6bd91;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.timer-actions{display:flex;justify-content:center;gap:8px;margin-top:8px}.timer-actions button{font-size:11px;padding:7px 12px}.timer-status{font-size:10px;color:#d6bd91;margin-top:5px}
+.challenge-timer{display:none;box-sizing:border-box;width:100%;max-width:min(100%,340px);margin:12px auto 4px;padding:12px 14px;border:1px solid #b99565;border-radius:14px;background:linear-gradient(135deg,#24131b,#100a10);text-align:center;color:#f0dfbd}
+.challenge-timer.visible{display:block}.challenge-timer strong{display:block;font:600 clamp(25px,5vh,36px) Georgia,serif;color:#f3d69e;letter-spacing:.08em;font-variant-numeric:tabular-nums}.challenge-timer small{display:block;color:#d6bd91;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.timer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:8px;width:100%}.timer-actions button{box-sizing:border-box;flex:1 1 76px;min-width:0;max-width:100%;font-size:clamp(10px,2.6vw,11px);padding:8px 6px;white-space:normal}.timer-status{font-size:10px;color:#d6bd91;margin-top:5px}
 </style>
 </head>
 <body>
@@ -417,38 +417,38 @@ const decks = [
 ];
 const afterDarkDecks = {
   4: [
-    "Choose a sexual position you both want to try. Take your time getting comfortable and agree who leads.",
-    "Let your partner choose between two positions you both enjoy, then spend the next few minutes exploring their choice.",
-    "Try a familiar position with a small change in pace or angle, checking in that it feels good for both of you.",
-    "Take turns suggesting a position you find particularly intimate. Choose one together to try tonight.",
-    "Let your partner guide the next intimate moment, including when to change position or slow things down.",
-    "Choose a position that lets you stay close and maintain eye contact. Keep the focus on each other's reactions.",
-    "One of you chooses the position, the other chooses the pace. Swap roles halfway through if you both want.",
-    "Try a position that gives one partner more control, then switch who leads for the next round.",
-    "Pick a position you have not tried together before. Talk through comfort and boundaries before deciding whether to try it.",
-    "Let your partner choose a position and give them your full attention for the next few minutes.",
-    "Choose a position that feels especially close and affectionate, then make the moment last rather than rushing.",
-    "Take turns naming a position you are curious about. Choose the one you are both most enthusiastic to explore.",
-    "Try changing positions once during an intimate moment, with the person being moved guiding what feels comfortable.",
-    "Give your partner a choice: take the lead, or let you take the lead. Follow the answer without rushing.",
-    "Choose a position that is new to one of you but familiar to the other. Let the more experienced partner guide gently."
+    "For up to 2 minutes, try missionary with a pillow supporting the receiving partner's hips. Adjust for comfort.",
+    "For up to 2 minutes, try cowgirl, with the partner on top setting a comfortable pace.",
+    "For up to 2 minutes, try reverse cowgirl, using hands or cushions for support if needed.",
+    "For up to 2 minutes, try side-by-side spooning and keep the pace relaxed.",
+    "For up to 2 minutes, try a seated face-to-face position, staying close and adjusting until comfortable.",
+    "For up to 2 minutes, try doggy style with the receiving partner guiding pace and depth.",
+    "For up to 2 minutes, try a supported standing position, using a stable surface for balance.",
+    "For up to 2 minutes, try a seated position with one partner on the other's lap, facing each other.",
+    "For up to 2 minutes, try a side-lying face-to-face position, keeping close contact.",
+    "For up to 2 minutes, try a legs-over-shoulders variation only if it is comfortable; use support and stop if there is strain.",
+    "For up to 2 minutes, switch from missionary to side-by-side spooning, taking a moment to get comfortable.",
+    "For up to 2 minutes, try a supported kneeling position with cushions under the knees.",
+    "For up to 2 minutes, let the receiving partner guide a change of angle in a familiar position.",
+    "For up to 2 minutes, try a position where both partners can easily pause and adjust together.",
+    "For up to 2 minutes, revisit a favourite position and change who sets the pace.",
   ],
   5: [
-    "Wild card: choose a position you both love and let the other person decide how the next few minutes unfold.",
-    "Take turns choosing a position and a simple rule for the next round. Keep or change the rule only if you both want.",
-    "Choose a position that puts one partner in control. After a few minutes, swap roles if that appeals to you both.",
-    "Each name one position you have been curious about. Pick one together, or save both ideas for another time.",
-    "Let your partner plan a short sequence: a position to start, a change halfway through, and a favourite to finish.",
-    "Choose a position that allows close contact. The person receiving attention sets the pace and can pause or change it.",
-    "Try a different arrangement of pillows or support to make a favourite position more comfortable and enjoyable.",
-    "Give your partner three options for the next intimate position. They choose, and you follow their lead.",
-    "Choose a position that feels adventurous but comfortable for both of you. Agree a simple stop or pause signal first.",
-    "Take turns being the director for two minutes each, choosing the position and pace while respecting each other's limits.",
-    "Choose a favourite position and add a new element you both agree on, such as a different pace or more eye contact.",
-    "Let your partner choose how you begin, then ask them whether they want to stay there or change position.",
-    "Make a two-position challenge: choose one to start and one to switch to. Either person can change the plan at any time.",
-    "Pick the position that makes you both feel most confident. Take turns saying what you enjoy about it, then act on it if you wish.",
-    "Final temptation: each choose one thing you would like to try together. Agree on one for tonight and keep the other for later."
+    "For up to 2 minutes, take turns giving a clean, body-safe dildo oral attention. Use a toy designed for oral use and agree boundaries first.",
+    "For up to 2 minutes, one partner can watch the other explore oral attention with a clean, body-safe dildo, if both are enthusiastic.",
+    "For up to 2 minutes, incorporate a body-safe vibrator into a familiar position; the receiving partner guides placement and intensity.",
+    "For up to 2 minutes, take turns controlling a vibrator while the other partner guides the intensity.",
+    "For up to 2 minutes, use a body-safe dildo externally or as agreed, with plenty of suitable lubricant and clear check-ins.",
+    "For up to 2 minutes, explore a toy together, taking turns choosing the setting and checking that it feels comfortable.",
+    "For up to 2 minutes, combine a favourite position with a body-safe vibrator, keeping the controls within easy reach.",
+    "For up to 2 minutes, try a new-to-you toy together, following its safety instructions and stopping if anything feels uncomfortable.",
+    "For up to 2 minutes, one partner chooses a toy and the other chooses the pace; swap roles if you both want.",
+    "For up to 2 minutes, explore a double-stimulation setup using a purpose-designed toy, plenty of lubricant and a gradual, comfortable approach.",
+    "For up to 2 minutes, if both explicitly want to explore anal play with a separate dildo, use a flared-base toy, plenty of lubricant and never share it between areas without cleaning or a condom change.",
+    "For up to 2 minutes, try a toy during side-by-side spooning, with the receiving partner directing placement and intensity.",
+    "For up to 2 minutes, give your partner a choice between a vibrator and a body-safe dildo, then explore their choice together.",
+    "For up to 2 minutes, take turns using a toy on yourselves while your partner watches, only if that feels exciting to both.",
+    "For up to 2 minutes, choose a favourite toy and position together, set a comfortable limit, and explore at your own pace.",
   ]
 };
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
