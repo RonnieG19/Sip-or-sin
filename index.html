@@ -189,8 +189,9 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
 <label for="pace">Deck intensity</label>
 <select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
-<option value="all">Full deck · all 180 cards</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
+<option value="all">Full deck · all six categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
 </select>
+<label for="cardsPerCategory">Cards per category</label><select id="cardsPerCategory" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="10" selected>10 cards · 60 total</option><option value="15">15 cards · 90 total</option><option value="20">20 cards · 120 total</option><option value="30">30 cards · 180 total</option></select>
 <p class="small" style="margin:2px 0 4px">Switch After Dark on or off at any point during play. It adds five optional intimate challenges to each remaining final category.</p>
 <label for="wheelCadence">Wheel of Temptation</label><select id="wheelCadence" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="5">Spin automatically every 5 cards</option><option value="3">Spin automatically every 3 cards</option><option value="10">Spin automatically every 10 cards</option><option value="0">Manual spins only</option></select>
 <button class="primary" id="start">Begin the evening</button>
@@ -518,7 +519,8 @@ function start(){
   const mode=$("pace").value;
   // Shuffle within each category so the evening naturally builds through all six stages.
   activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
-  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))) : []);
+  const cardsPerCategory=Number($("cardsPerCategory").value)||10;
+  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))).slice(0,cardsPerCategory) : []);
   index=0;answered=0;afterDarkEnabled=false;updateAfterDarkButton();wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
   $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
   const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
