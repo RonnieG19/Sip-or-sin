@@ -64,7 +64,7 @@ button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition
 .actions button:active,.primary:active,.next:active{transform:scale(.96);filter:brightness(1.25)}
 .next{width:100%;min-height:clamp(45px,6.7vh,56px);padding:11px;background:linear-gradient(100deg,#f5dce3,#e9b8c6);color:#250b14;border-radius:13px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;flex:0 0 auto;box-shadow:0 8px 25px #0005;animation:rise .35s ease both}
 .result{text-align:center;color:#ffc2d0;font-size:clamp(10px,1.7vh,13px);min-height:16px;flex:0 0 auto;animation:fade .3s ease both}
-.footer{display:flex;justify-content:flex-end;align-items:center;color:#b08b98;font-size:clamp(9px,1.5vh,11px);padding:1px 2px;flex:0 0 auto}
+.footer{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;color:#b08b98;font-size:clamp(9px,1.5vh,11px);padding:1px 2px;flex:0 0 auto}
 .modal{position:fixed;inset:0;background:#000d;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;animation:fade .2s ease}
 .modal .panel{max-width:440px;width:100%}
 .finish-title{font-family:Georgia,serif;font-size:clamp(30px,6vh,46px);font-weight:400;margin:0 0 8px;text-align:center;text-shadow:0 0 24px #ff315f88}
@@ -176,6 +176,7 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 @media(max-height:650px){header:after{margin-top:4px}.logo{font-size:clamp(30px,6vh,44px)}.panel:before{inset:5px}.card h2{font-size:clamp(23px,4.8vh,36px)}}
 @media(orientation:landscape) and (max-height:520px){header:after{display:none}}
 
+.after-dark-toggle{border-color:#c6a36b;color:#f0dfbd;background:linear-gradient(135deg,#24131b,#120a10);font-size:clamp(9px,1.45vh,11px);padding:9px 11px;letter-spacing:.04em}.after-dark-toggle.on{background:linear-gradient(110deg,#5b1730,#9c2448);box-shadow:0 0 18px #c38b4a44;color:#fff1d4;border-color:#e2c58d}.after-dark-note{font-size:10px;color:#d6bd91;text-align:center;margin:0;flex:0 0 100%}
 </style>
 </head>
 <body>
@@ -188,19 +189,15 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
 <label for="pace">Deck intensity</label>
 <select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
-<option value="all">Full deck · all six categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
+<option value="all">Full deck · all 180 cards</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
 </select>
-<label for="cardsPerCategory">Cards per category</label>
-<select id="cardsPerCategory" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px">
-<option value="10" selected>10 cards · Recommended</option><option value="15">15 cards · Longer game</option><option value="20">20 cards · Extended game</option><option value="30">30 cards · Full category</option>
-</select>
-<p class="small" id="sessionLength" style="margin:0 0 4px">A full six-category game will include 60 randomly selected cards.</p>
+<p class="small" style="margin:2px 0 4px">Switch After Dark on or off at any point during play. It adds five optional intimate challenges to each remaining final category.</p>
 <label for="wheelCadence">Wheel of Temptation</label><select id="wheelCadence" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="5">Spin automatically every 5 cards</option><option value="3">Spin automatically every 3 cards</option><option value="10">Spin automatically every 10 cards</option><option value="0">Manual spins only</option></select>
 <button class="primary" id="start">Begin the evening</button>
 <p class="small">Only do what you both genuinely want to do. Either person can stop or change a boundary at any time. A declined challenge means the agreed sip forfeit, but never pressure anyone to drink. Alcohol-free sips work just as well.</p>
 </section>
 <section id="game" class="game hidden">
-<div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 60</span></div>
+<div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 120</span></div>
 <div class="journey" id="journey" aria-label="Progress through the six challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="scoreline"><span id="scoreOne">PLAYER ONE · 0 SIN / 0 SIP</span><span id="scoreTwo">PLAYER TWO · 0 SIN / 0 SIP</span><span id="streak" class="streak">✦ NO STREAK</span></div>
 <div class="progress"><i id="bar"></i></div>
@@ -213,11 +210,10 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <button class="next hidden" id="next">Next challenge</button>
 <button class="secondary hidden" id="fastForward" style="width:100%;margin-top:8px;border-color:#b99565;color:#f0d9b5">⇧ Fast-forward to next category</button>
 <p class="small hidden" id="fastForwardNote" style="text-align:center;margin:5px 0 0">Skip the remaining cards in this category and move up a level.</p>
-<div class="footer" style="justify-content:space-between;gap:8px"><button class="secondary" id="manualWheel" disabled>Wheel of Temptation</button><button class="secondary" id="end">End game</button></div>
+<div class="footer" style="justify-content:space-between;gap:8px"><button class="secondary" id="manualWheel" disabled>Wheel of Temptation</button><button class="secondary after-dark-toggle" id="afterDarkToggle" aria-pressed="false">After Dark: OFF</button><button class="secondary" id="end">End game</button><p class="after-dark-note">After Dark can be switched on or off at any point during play.</p></div>
 </section>
 </main>
 <div id="wheelModal" class="modal hidden"><div class="panel wheel-panel"><p class="wheel-kicker">THE FATE OF THE NEXT CHALLENGE</p><h2 class="wheel-title">Wheel of Temptation</h2><div class="wheel-stage"><div class="wheel-pointer">▼</div><div id="wheelDisc" class="wheel-disc"><span>DOUBLE<br>TROUBLE</span><span>TRIPLE<br>THREAT</span><span>SWAP<br>IT</span><span>BOTH<br>IN</span><span>YOUR<br>CHOICE</span><span>WILD<br>CARD</span><span>LUCKY<br>ESCAPE</span><span>RAISE THE<br>STAKES</span></div></div><p id="wheelResult" class="wheel-result" aria-live="polite">Give it a spin.</p><button class="primary" id="spinWheel">Spin the wheel</button><button class="secondary" id="wheelContinue" style="width:100%;margin-top:10px" disabled>Continue</button></div></div>
-<div id="skipConfirm" class="modal hidden"><div class="panel"><h2 id="skipConfirmTitle">Move up a level?</h2><p class="sub" id="skipConfirmText">This will skip the remaining challenges in this category. Are you sure?</p><button class="primary" id="confirmFastForward">Yes, fast-forward</button><button class="secondary" style="width:100%;margin-top:10px" id="cancelFastForward">Stay in this category</button></div></div>
 <div id="confirm" class="modal hidden"><div class="panel"><h2>End this game?</h2><p class="sub">Your current scores will be cleared when you return to setup.</p><button class="primary" id="yesEnd">End game</button><button class="secondary" style="width:100%;margin-top:10px" id="keep">Keep playing</button></div></div>
 <div id="finish" class="modal hidden"><div class="panel"><h2 class="finish-title">The evening is yours.</h2><p id="finishMessage" class="finish-sub">Every challenge has been played.</p><div class="finish-score"><div><strong id="finalOne">0</strong><small id="finalOneName">Player One · Sins</small></div><div><strong id="finalTwo">0</strong><small id="finalTwoName">Player Two · Sins</small></div></div><p id="finalDetails" class="sub" style="text-align:center"></p><button class="primary" id="replay">Play again</button><button class="secondary" id="newSetup" style="width:100%;margin-top:10px">Change players / settings</button></div></div>
 <script>
@@ -415,8 +411,44 @@ const decks = [
 "Wildcard choice: your partner picks any category and chooses a challenge from it, or invents one you both approve."
 ]]
 ];
+const afterDarkDecks = {
+  4: [
+    "Choose a sexual position you both want to try. Take your time getting comfortable and agree who leads.",
+    "Let your partner choose between two positions you both enjoy, then spend the next few minutes exploring their choice.",
+    "Try a familiar position with a small change in pace or angle, checking in that it feels good for both of you.",
+    "Take turns suggesting a position you find particularly intimate. Choose one together to try tonight.",
+    "Let your partner guide the next intimate moment, including when to change position or slow things down.",
+    "Choose a position that lets you stay close and maintain eye contact. Keep the focus on each other's reactions.",
+    "One of you chooses the position, the other chooses the pace. Swap roles halfway through if you both want.",
+    "Try a position that gives one partner more control, then switch who leads for the next round.",
+    "Pick a position you have not tried together before. Talk through comfort and boundaries before deciding whether to try it.",
+    "Let your partner choose a position and give them your full attention for the next few minutes.",
+    "Choose a position that feels especially close and affectionate, then make the moment last rather than rushing.",
+    "Take turns naming a position you are curious about. Choose the one you are both most enthusiastic to explore.",
+    "Try changing positions once during an intimate moment, with the person being moved guiding what feels comfortable.",
+    "Give your partner a choice: take the lead, or let you take the lead. Follow the answer without rushing.",
+    "Choose a position that is new to one of you but familiar to the other. Let the more experienced partner guide gently."
+  ],
+  5: [
+    "Wild card: choose a position you both love and let the other person decide how the next few minutes unfold.",
+    "Take turns choosing a position and a simple rule for the next round. Keep or change the rule only if you both want.",
+    "Choose a position that puts one partner in control. After a few minutes, swap roles if that appeals to you both.",
+    "Each name one position you have been curious about. Pick one together, or save both ideas for another time.",
+    "Let your partner plan a short sequence: a position to start, a change halfway through, and a favourite to finish.",
+    "Choose a position that allows close contact. The person receiving attention sets the pace and can pause or change it.",
+    "Try a different arrangement of pillows or support to make a favourite position more comfortable and enjoyable.",
+    "Give your partner three options for the next intimate position. They choose, and you follow their lead.",
+    "Choose a position that feels adventurous but comfortable for both of you. Agree a simple stop or pause signal first.",
+    "Take turns being the director for two minutes each, choosing the position and pace while respecting each other's limits.",
+    "Choose a favourite position and add a new element you both agree on, such as a different pace or more eye contact.",
+    "Let your partner choose how you begin, then ask them whether they want to stay there or change position.",
+    "Make a two-position challenge: choose one to start and one to switch to. Either person can change the plan at any time.",
+    "Pick the position that makes you both feel most confident. Take turns saying what you enjoy about it, then act on it if you wish.",
+    "Final temptation: each choose one thing you would like to try together. Agree on one for tonight and keep the other for later."
+  ]
+};
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
-let cards=[],activeLevels=[],index=0,answered=0,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
+let cards=[],activeLevels=[],index=0,answered=0,afterDarkEnabled=false,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function updateScores(){
@@ -448,15 +480,46 @@ function showCard(){
   $("manualWheel").disabled=!locked;
   updateJourney();updateScores();
 }
+function updateAfterDarkButton(){
+  const button=$("afterDarkToggle");
+  button.textContent=afterDarkEnabled?"After Dark: ON":"After Dark: OFF";
+  button.classList.toggle("on",afterDarkEnabled);
+  button.setAttribute("aria-pressed",String(afterDarkEnabled));
+}
+function toggleAfterDark(){
+  if(!afterDarkEnabled){
+    let added=0;
+    [4,5].forEach(level=>{
+      if(!activeLevels.includes(level))return;
+      // Only add cards to categories that have not already been completed.
+      const remaining=cards.some((c,i)=>i>index&&c.level===level);
+      if(!remaining)return;
+      const chosen=shuffle(afterDarkDecks[level].slice()).slice(0,5).map(text=>({category:decks[level][0],text,level,afterDark:true}));
+      let insertAt=-1;
+      for(let i=index+1;i<cards.length;i++)if(cards[i].level===level)insertAt=i+1;
+      if(insertAt<0)return;
+      cards.splice(insertAt,0,...chosen);added+=chosen.length;
+    });
+    afterDarkEnabled=true;
+    $("result").textContent+=` ✦ After Dark is on. ${added} extra intimate challenges added to the remaining final categories.`;
+  }else{
+    const before=cards.length;
+    cards=cards.filter((c,i)=>!(i>index&&c.afterDark));
+    const removed=before-cards.length;
+    afterDarkEnabled=false;
+    $("result").textContent+=` ✦ After Dark is off. ${removed} unplayed After Dark cards removed.`;
+  }
+  updateAfterDarkButton();
+  $("count").textContent=`CARD ${index+1} / ${cards.length}`;
+  $("bar").style.width=((index+1)/cards.length*100)+"%";
+}
 function start(){
   players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];
   const mode=$("pace").value;
-  // Randomly select the chosen number of prompts from each active category.
-  // The full source deck remains intact, so every new game gets a fresh selection.
+  // Shuffle within each category so the evening naturally builds through all six stages.
   activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
-  const perCategory=Math.min(Number($("cardsPerCategory").value)||10,30);
-  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))).slice(0,perCategory) : []);
-  index=0;answered=0;wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
+  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))) : []);
+  index=0;answered=0;afterDarkEnabled=false;updateAfterDarkButton();wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
   $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
   const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
   document.body.appendChild(intro);
@@ -524,16 +587,6 @@ function finishGame(){
   $("finalDetails").textContent=`${players[0]} took ${sips[0]} sips. ${players[1]} took ${sips[1]} sips. ${cards.length} challenges played.`;
   $("finish").classList.remove("hidden");
 }
-function updateSessionLength(){
-  const mode=$("pace").value;
-  const categoryCount=mode==="all"?6:mode==="warm"?3:4;
-  const perCategory=Number($("cardsPerCategory").value)||10;
-  const total=categoryCount*perCategory;
-  $("sessionLength").textContent=`This game will include ${total} randomly selected cards (${perCategory} per category across ${categoryCount} ${categoryCount===1?"category":"categories"}).`;
-}
-$("pace").addEventListener("change",updateSessionLength);
-$("cardsPerCategory").addEventListener("change",updateSessionLength);
-updateSessionLength();
 $("start").addEventListener("click",start);
 $("completed").addEventListener("click",()=>choose(true));
 $("declined").addEventListener("click",()=>choose(false));
@@ -550,20 +603,9 @@ function advanceChallenge(skipCategory=false){
   else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}
 }
 $("next").addEventListener("click",()=>advanceChallenge(false));
-$("fastForward").addEventListener("click",()=>{
-  const currentLevel=cards[index]?.level;
-  const nextCard=cards.slice(index+1).find(c=>c.level>currentLevel);
-  if(!nextCard)return;
-  $("skipConfirmTitle").textContent="Fast-forward to "+nextCard.category+"?";
-  $("skipConfirmText").textContent="You'll skip the remaining challenges in "+cards[index].category+" and move straight to "+nextCard.category+". Your scores and sip totals will stay the same. Are you sure?";
-  $("skipConfirm").classList.remove("hidden");
-});
-$("confirmFastForward").addEventListener("click",()=>{
-  $("skipConfirm").classList.add("hidden");
-  advanceChallenge(true);
-});
-$("cancelFastForward").addEventListener("click",()=>$("skipConfirm").classList.add("hidden"));
+$("fastForward").addEventListener("click",()=>advanceChallenge(true));
 $("manualWheel").addEventListener("click",()=>openWheel(false));
+$("afterDarkToggle").addEventListener("click",toggleAfterDark);
 $("spinWheel").addEventListener("click",spinWheel);
 $("wheelContinue").addEventListener("click",closeWheel);
 $("replay").addEventListener("click",start);
