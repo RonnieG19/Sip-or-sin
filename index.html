@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090608">
+<title>Sip or Sin | The Couples' Challenge</title>
+<style>
+
+:root{--bg:#070407;--panel:#160811;--red:#b20d35;--bright:#ff315f;--muted:#c49aa8;--gold:#f0c5b5}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070407;color:#fff;font-family:ui-rounded,"Avenir Next",system-ui,-apple-system,sans-serif}
+body{min-height:100svh;min-height:100dvh;display:flex;justify-content:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);position:relative}
+body:before,body:after{content:"";position:fixed;inset:-30%;pointer-events:none;z-index:0}
+body:before{background:radial-gradient(ellipse at 50% 5%,#8f1238aa 0%,#3d0c21aa 20%,transparent 55%);animation:backdropPulse 6s ease-in-out infinite alternate}
+body:after{background:radial-gradient(circle at 15% 80%,#a10b3225,transparent 25%),radial-gradient(circle at 85% 70%,#d01a4a20,transparent 25%);animation:drift 12s linear infinite alternate}
+.app{position:relative;z-index:1;width:min(820px,100%);height:100svh;height:100dvh;min-height:0;display:flex;flex-direction:column;padding:clamp(6px,1.5vh,14px) 0;gap:clamp(6px,1.1vh,10px)}
+header{text-align:center;flex:0 0 auto;padding:0 0 3px}
+.brand{font-size:clamp(9px,1.4vh,12px);letter-spacing:.48em;color:#f0a5ba;text-transform:uppercase}
+.logo{font-family:Georgia,serif;font-size:clamp(34px,7.5vh,66px);letter-spacing:.045em;font-weight:500;margin:0;text-shadow:0 0 12px #ff315f88,0 0 38px #a20b39;line-height:1}
+.logo span{color:#ff315f}
+.tag{font-size:clamp(8px,1.35vh,10px);color:#d4a1b0;letter-spacing:.24em;text-transform:uppercase;margin-top:4px}
+.panel{background:linear-gradient(145deg,rgba(48,13,29,.97),rgba(12,6,11,.98));border:1px solid #8d294b;border-radius:22px;padding:clamp(14px,3vh,24px);box-shadow:0 18px 60px #000b,0 0 35px #b20d3520,inset 0 1px #ffffff12}
+.setup{margin:auto 0;max-height:100%;overflow:auto;scrollbar-width:none}
+.setup::-webkit-scrollbar{display:none}
+.setup h2{font-family:Georgia,serif;font-size:clamp(23px,4vh,32px);font-weight:400;margin:0 0 7px}
+.sub{color:var(--muted);line-height:1.4;font-size:clamp(12px,1.8vh,15px);margin:0 0 clamp(8px,1.7vh,15px)}
+label{display:block;font-size:clamp(9px,1.4vh,11px);text-transform:uppercase;letter-spacing:.16em;color:#e2a9ba;margin:clamp(7px,1.3vh,12px) 0 5px}
+input,select{width:100%;min-height:42px;background:#090609;border:1px solid #82304d;border-radius:12px;padding:clamp(9px,1.7vh,13px);color:white;font-size:16px;outline:none}
+input:focus,select:focus{border-color:#ff527a;box-shadow:0 0 0 3px #f12b5830,0 0 18px #f12b5830}
+button{border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.primary{width:100%;padding:clamp(13px,2.2vh,17px);border-radius:13px;background:linear-gradient(105deg,#740822,#e51b50 55%,#a80d37);color:white;font-weight:800;letter-spacing:.15em;text-transform:uppercase;box-shadow:0 0 0 1px #ff739355,0 8px 28px #e51b5055;margin-top:clamp(10px,2vh,17px);animation:buttonGlow 2.8s ease-in-out infinite}
+.secondary{background:#29111b;color:#f5c5d1;border:1px solid #82304d;border-radius:12px;padding:10px 14px}
+.small{font-size:clamp(9px,1.4vh,11px);color:#b895a1;line-height:1.35;margin:10px 0 0}
+.hidden{display:none!important}
+.game{display:flex;flex-direction:column;gap:clamp(5px,1vh,9px);flex:1;min-height:0}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e4b5c2;font-size:clamp(9px,1.5vh,11px);letter-spacing:.14em;text-transform:uppercase;flex:0 0 auto}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:0 0 auto}
+.journey span{height:4px;border-radius:9px;background:#35121f;box-shadow:inset 0 1px 2px #0008;transition:background .35s,box-shadow .35s,transform .35s}
+.journey span.past{background:#a51a42}
+.journey span.inactive{opacity:.28}
+.journey span.current{background:linear-gradient(90deg,#e21a50,#ff9bb5);box-shadow:0 0 12px #ff315f;transform:scaleY(1.8)}
+.scoreline{display:flex;justify-content:space-between;gap:8px;flex:0 0 auto;color:#d9a9b8;font-size:clamp(8px,1.35vh,10px);letter-spacing:.04em}
+.scoreline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.streak{color:#ffc0d0;font-weight:800;text-shadow:0 0 12px #ff315f88}
+.pill{border:1px solid #8b2b4b;background:#260b17;padding:7px 11px;border-radius:99px;white-space:nowrap;box-shadow:0 0 14px #d31c4b20}
+.progress{height:5px;background:#32121e;border-radius:9px;overflow:hidden;flex:0 0 auto;box-shadow:inset 0 1px 3px #000}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#8f092d,#ff315f,#ffc0d0);width:0%;transition:width .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px #ff315f}
+.card-wrap{perspective:1400px;flex:1;display:flex;min-height:0}
+.card{position:relative;width:100%;height:100%;min-height:0;border-radius:28px;border:1px solid #bd4167;background:radial-gradient(ellipse at 50% -10%,#78213f 0%,#3b1024 40%,#12080f 100%);box-shadow:0 22px 75px #000c,0 0 0 5px #4a12281c,0 0 55px #e51b5030,inset 0 1px #ffffff20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(18px,4vh,34px) clamp(16px,4vw,30px);overflow:hidden;isolation:isolate}
+.card:before{content:"";position:absolute;inset:12px;border:1px solid #ffffff25;border-radius:19px;pointer-events:none;z-index:-1}
+.card:after{content:"";position:absolute;width:min(65vw,440px);height:min(65vw,440px);border-radius:50%;background:#ed1e5235;filter:blur(65px);top:-65%;left:50%;transform:translateX(-50%);z-index:-1;animation:cardAura 4s ease-in-out infinite alternate}
+.card.deal{animation:cardFlip .78s cubic-bezier(.2,.8,.2,1) both}
+.eyebrow{font-size:clamp(10px,1.7vh,12px);letter-spacing:.38em;color:#ffb4c8;text-transform:uppercase;z-index:1}
+.card h2{font-family:Georgia,serif;font-size:clamp(25px,5.7vh,48px);line-height:1.12;font-weight:400;margin:clamp(12px,2.6vh,24px) 0;max-width:620px;z-index:1;text-wrap:balance;text-shadow:0 2px 22px #0008}
+.card .hint{color:#e2b8c5;font-size:clamp(11px,1.8vh,14px);line-height:1.4;max-width:480px;margin:0;z-index:1}
+.ornament{color:#ff6288;font-size:clamp(20px,3.4vh,28px);letter-spacing:.55em;margin:clamp(9px,2vh,18px) 0;z-index:1;text-shadow:0 0 15px #ff315f99;animation:ornamentPulse 1.8s ease-in-out infinite}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:0 0 auto}
+.done,.sip{min-height:clamp(48px,7.2vh,62px);padding:10px 8px;border-radius:15px;font-size:clamp(11px,1.9vh,15px);font-weight:850;letter-spacing:.075em;position:relative;overflow:hidden}
+.done{background:linear-gradient(115deg,#8c082d,#f02056 60%,#b50c3b);color:white;box-shadow:0 7px 26px #e51b5055,inset 0 1px #ffffff35}
+.sip{background:linear-gradient(145deg,#27101b,#10080d);color:#ffd5df;border:1px solid #bd4167;box-shadow:0 6px 22px #0008,inset 0 1px #ffffff12}
+.done:after,.sip:after{content:"";position:absolute;top:-100%;left:-35%;width:25%;height:300%;transform:rotate(25deg);background:#ffffff22;transition:left .55s ease}
+.done:active:after,.sip:active:after{left:120%}
+.actions button:active,.primary:active,.next:active{transform:scale(.96);filter:brightness(1.25)}
+.next{width:100%;min-height:clamp(45px,6.7vh,56px);padding:11px;background:linear-gradient(100deg,#f5dce3,#e9b8c6);color:#250b14;border-radius:13px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;flex:0 0 auto;box-shadow:0 8px 25px #0005;animation:rise .35s ease both}
+.result{text-align:center;color:#ffc2d0;font-size:clamp(10px,1.7vh,13px);min-height:16px;flex:0 0 auto;animation:fade .3s ease both}
+.footer{display:flex;justify-content:flex-end;align-items:center;color:#b08b98;font-size:clamp(9px,1.5vh,11px);padding:1px 2px;flex:0 0 auto}
+.modal{position:fixed;inset:0;background:#000d;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;animation:fade .2s ease}
+.modal .panel{max-width:440px;width:100%}
+.finish-title{font-family:Georgia,serif;font-size:clamp(30px,6vh,46px);font-weight:400;margin:0 0 8px;text-align:center;text-shadow:0 0 24px #ff315f88}
+.finish-sub{text-align:center;color:#e7b7c5;margin:0 0 18px}
+.finish-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.finish-score div{padding:13px 9px;border:1px solid #82304d;border-radius:13px;background:#0d070c;text-align:center}
+.finish-score strong{display:block;font-family:Georgia,serif;font-size:26px;font-weight:400;color:#ff8eaa}
+.finish-score small{display:block;color:#d5a9b7;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.intro-overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#591329f5,#090508 72%);animation:introFade .95s ease both;pointer-events:none}
+.intro-overlay strong{display:block;font-family:Georgia,serif;font-size:clamp(35px,8vw,64px);font-weight:400;letter-spacing:.04em;text-shadow:0 0 30px #ff315f99;animation:introTitle .95s cubic-bezier(.2,.8,.2,1) both}
+.intro-overlay small{display:block;margin-top:12px;color:#e9afc0;letter-spacing:.3em;text-transform:uppercase;font-size:10px}
+@keyframes introFade{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
+@keyframes introTitle{0%{opacity:0;transform:translateY(18px) scale(.94);filter:blur(8px)}35%,75%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}100%{opacity:0;transform:translateY(-8px) scale(1.04)}}
+@keyframes cardFlip{0%{opacity:0;transform:rotateY(-75deg) scale(.88);filter:brightness(1.8) blur(4px)}55%{opacity:1;transform:rotateY(12deg) scale(1.015);filter:brightness(1.2) blur(0)}100%{opacity:1;transform:rotateY(0) scale(1);filter:brightness(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes cardAura{from{opacity:.45;scale:.85}to{opacity:1;scale:1.2}}
+@keyframes ornamentPulse{0%,100%{opacity:.55;transform:scale(.9);letter-spacing:.45em}50%{opacity:1;transform:scale(1.1);letter-spacing:.62em}}
+@keyframes backdropPulse{from{transform:scale(.92);opacity:.65}to{transform:scale(1.12);opacity:1}}
+@keyframes drift{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,2%,0)}}
+@keyframes buttonGlow{0%,100%{box-shadow:0 0 0 1px #ff739355,0 8px 25px #e51b5038}50%{box-shadow:0 0 0 1px #ff9bb455,0 8px 35px #e51b5070}}
+@media(max-height:650px){
+ .app{padding-top:4px;padding-bottom:4px;gap:4px}
+ header{padding-bottom:0}
+ .logo{font-size:clamp(27px,6vh,40px)}
+ .tag{margin-top:1px}
+ .panel{padding:11px 13px}
+ .game{gap:3px}
+ .journey span{height:3px}
+ .scoreline{font-size:8px}
+ .card{padding:9px 13px}
+ .card h2{font-size:clamp(20px,4.6vh,32px);margin:7px 0}
+ .ornament{margin:4px 0}
+ .done,.sip{min-height:40px}
+ .footer{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .app{width:min(1000px,100%);padding:4px 0;gap:4px}
+ header{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+ .brand{display:none}.logo{font-size:29px}.tag{font-size:9px;margin:0}
+ .game{display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:auto 4px minmax(0,1fr) auto auto;column-gap:14px;row-gap:5px}
+ .topline,.journey,.scoreline,.progress{grid-column:1/-1}
+ .card-wrap{grid-column:1;grid-row:3}
+ .actions,.next{grid-column:2;align-self:center}
+ .result{grid-column:2;align-self:end}
+ .footer{grid-column:1/-1}
+ .card h2{font-size:clamp(19px,5vh,32px)}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.wheel-panel{text-align:center;max-width:480px!important}.wheel-kicker{font-size:10px;letter-spacing:.24em;color:#e9a9bb;text-transform:uppercase}.wheel-title{font-family:Georgia,serif;font-weight:400;font-size:clamp(27px,5vh,38px);margin:4px 0 16px}.wheel-stage{position:relative;width:min(68vw,310px);aspect-ratio:1;margin:0 auto 14px}.wheel-pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);color:#ffe2a8;font-size:27px;text-shadow:0 2px 8px #000}.wheel-disc{width:100%;height:100%;border-radius:50%;border:5px solid #f0c5b5;box-shadow:0 0 0 5px #5c1830,0 0 35px #ed1e5266;background:conic-gradient(#8e1236 0deg 45deg,#260b18 45deg 90deg,#a91943 90deg 135deg,#260b18 135deg 180deg,#8e1236 180deg 225deg,#260b18 225deg 270deg,#a91943 270deg 315deg,#260b18 315deg 360deg);position:relative;transition:transform 4s cubic-bezier(.12,.78,.12,1);}.wheel-disc span{position:absolute;left:50%;top:50%;width:28%;font-size:clamp(8px,1.5vh,11px);font-weight:900;line-height:1.15;color:#ffe4ec;text-shadow:0 1px 4px #000;text-align:center;transform-origin:center}.wheel-disc span:nth-child(1){transform:translate(-50%,-50%) rotate(22.5deg) translateY(-105px)}.wheel-disc span:nth-child(2){transform:translate(-50%,-50%) rotate(67.5deg) translateY(-105px)}.wheel-disc span:nth-child(3){transform:translate(-50%,-50%) rotate(112.5deg) translateY(-105px)}.wheel-disc span:nth-child(4){transform:translate(-50%,-50%) rotate(157.5deg) translateY(-105px)}.wheel-disc span:nth-child(5){transform:translate(-50%,-50%) rotate(202.5deg) translateY(-105px)}.wheel-disc span:nth-child(6){transform:translate(-50%,-50%) rotate(247.5deg) translateY(-105px)}.wheel-disc span:nth-child(7){transform:translate(-50%,-50%) rotate(292.5deg) translateY(-105px)}.wheel-disc span:nth-child(8){transform:translate(-50%,-50%) rotate(337.5deg) translateY(-105px)}.wheel-result{min-height:44px;color:#ffd1dd;line-height:1.35;font-size:14px}.wheel-panel button:disabled{opacity:.4;cursor:default}@media(max-width:420px){.wheel-disc span:nth-child(n){transform-origin:center}.wheel-disc span:nth-child(1){transform:translate(-50%,-50%) rotate(22.5deg) translateY(-31vw)}.wheel-disc span:nth-child(2){transform:translate(-50%,-50%) rotate(67.5deg) translateY(-31vw)}.wheel-disc span:nth-child(3){transform:translate(-50%,-50%) rotate(112.5deg) translateY(-31vw)}.wheel-disc span:nth-child(4){transform:translate(-50%,-50%) rotate(157.5deg) translateY(-31vw)}.wheel-disc span:nth-child(5){transform:translate(-50%,-50%) rotate(202.5deg) translateY(-31vw)}.wheel-disc span:nth-child(6){transform:translate(-50%,-50%) rotate(247.5deg) translateY(-31vw)}.wheel-disc span:nth-child(7){transform:translate(-50%,-50%) rotate(292.5deg) translateY(-31vw)}.wheel-disc span:nth-child(8){transform:translate(-50%,-50%) rotate(337.5deg) translateY(-31vw)}}
+
+/* VISUAL UPGRADE: Velvet & Gold editorial theme */
+:root{--bg:#080609;--panel:#171018;--red:#a90d36;--bright:#ed315d;--muted:#c7aeb5;--gold:#d8b77a;--gold-soft:#f0dfbd}
+html,body{background:#080609;font-family:Inter,"Avenir Next",system-ui,-apple-system,sans-serif;letter-spacing:.005em}
+body:before{inset:-20%;background:radial-gradient(ellipse at 50% 0%,#5b172d88 0%,#27101d77 27%,transparent 63%),radial-gradient(ellipse at 8% 88%,#6e17301c,transparent 35%);animation:backdropPulse 10s ease-in-out infinite alternate}
+body:after{inset:0;opacity:.24;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");background-size:180px 180px;animation:none}
+.app{width:min(760px,100%);gap:clamp(8px,1.4vh,13px)}
+header{padding:clamp(5px,1.2vh,11px) 0 8px;position:relative}
+header:after{content:"✦     ━━━━━━━━━━━━━     ✦";display:block;color:var(--gold);font-size:9px;letter-spacing:.34em;opacity:.8;margin-top:10px}
+.brand{font-size:10px;letter-spacing:.55em;color:var(--gold);font-weight:650}
+.logo{font-family:"Bodoni  Moda",Didot,Georgia,serif;font-size:clamp(38px,8vh,72px);letter-spacing:.075em;font-weight:400;text-shadow:0 5px 30px #b60e3b66,0 0 70px #a50e3433}
+.logo span{color:var(--gold-soft);font-style:italic}
+.tag{color:#d8bfc5;font-size:9px;letter-spacing:.38em;margin-top:7px}
+.panel{background:linear-gradient(145deg,rgba(35,20,29,.97),rgba(12,9,13,.985));border:1px solid #94704d88;border-radius:20px;padding:clamp(18px,3.2vh,28px);box-shadow:0 24px 80px #000c,0 0 0 1px #ffffff08,inset 0 1px #fff1;position:relative}
+.panel:before{content:"";position:absolute;inset:7px;border:1px solid #d8b77a25;border-radius:14px;pointer-events:none}
+.setup h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:clamp(27px,4.4vh,36px);letter-spacing:.01em}
+.sub{color:#c9b2b9;font-size:clamp(12px,1.75vh,14px)}
+label{color:var(--gold);font-size:9px;letter-spacing:.22em;font-weight:700}
+input,select{background:linear-gradient(180deg,#100c11,#0b080c)!important;border:1px solid #75533f!important;border-radius:10px!important;box-shadow:inset 0 1px 5px #0008;color:#fff}
+input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8b77a20,0 0 18px #d8b77a18}
+.primary{background:linear-gradient(110deg,#6e102b,#b81742 55%,#7e102f);border:1px solid #e2b77d88;border-radius:10px;color:#fff5e8;letter-spacing:.2em;font-size:11px;box-shadow:0 8px 30px #a10d3544,inset 0 1px #fff3;animation:buttonGlow 3.5s ease-in-out infinite}
+.secondary{background:linear-gradient(145deg,#211821,#100c11);border:1px solid #806044;color:#ead7c2;border-radius:10px;font-size:10px;letter-spacing:.08em}
+.small{color:#aa969d;font-size:10px}
+.game{gap:clamp(7px,1.2vh,11px)}
+.topline{color:#dfc9ce;font-size:9px;letter-spacing:.2em}
+.pill{background:#21151d;border:1px solid #94704d88;color:#f1dfc4;box-shadow:0 3px 15px #0008}
+.journey{gap:6px}
+.journey span{height:3px;background:#34232c}
+.journey span.past{background:#9d2448}
+.journey span.current{background:linear-gradient(90deg,#d8b77a,#f2d8a7);box-shadow:0 0 12px #d8b77a88}
+.scoreline{color:#c8b2b8;font-size:9px}
+.streak{color:#f0d7a7;text-shadow:0 0 12px #d8b77a55}
+.progress{height:3px;background:#2d2028}
+.progress>i{background:linear-gradient(90deg,#7e1535,#bd2850,#e2c18a);box-shadow:0 0 12px #d8b77a66}
+.card{border-radius:20px;border:1px solid #b28a5b;background:radial-gradient(ellipse at 50% 0%,#542238 0%,#2a1723 43%,#100c12 100%);box-shadow:0 28px 90px #000d,0 0 0 1px #d8b77a22,0 0 55px #8c1b3b22,inset 0 1px #fff2;padding:clamp(22px,4.5vh,42px) clamp(18px,5vw,40px)}
+.card:before{inset:13px;border:1px solid #d8b77a55;border-radius:12px;z-index:0}
+.card:after{background:#c12c5230;filter:blur(80px);top:-70%}
+.eyebrow{color:#e4c58e;font-size:9px;letter-spacing:.48em;font-weight:700}
+.card h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:clamp(28px,6vh,52px);line-height:1.08;letter-spacing:-.015em;text-shadow:0 3px 28px #000b}
+.card .hint{color:#d8c1c8;font-size:12px;letter-spacing:.02em}
+.ornament{color:var(--gold);font-size:20px;letter-spacing:.7em;text-shadow:0 0 18px #d8b77a55}
+.done,.sip{border-radius:10px;min-height:clamp(50px,7.5vh,64px);font-size:11px;letter-spacing:.13em}
+.done{background:linear-gradient(110deg,#77112e,#c41d49 58%,#8c1233);border:1px solid #e5b77d99;color:#fff7ed;box-shadow:0 8px 28px #a20e3b55,inset 0 1px #fff3}
+.sip{background:linear-gradient(145deg,#21151d,#100c11);border:1px solid #9a5368;color:#f1d8df;box-shadow:0 8px 25px #0008,inset 0 1px #fff1}
+.next{background:linear-gradient(105deg,#e7d5b8,#c5a77d);color:#21151a;border-radius:10px;font-size:11px;letter-spacing:.2em;box-shadow:0 8px 28px #0008}
+.result{color:#e6c98f}
+.footer .secondary{padding:9px 13px}
+.modal{background:#050306eF;backdrop-filter:blur(18px)}
+.modal .panel{border-color:#b18a5b;background:linear-gradient(145deg,#281722,#100c12)}
+.finish-title,.wheel-title{font-family:"Bodoni Moda",Didot,Georgia,serif;color:#f3e4d0;text-shadow:0 0 26px #b51b4666}
+.finish-score div{border-color:#806044;background:#100c11}
+.finish-score strong{color:#e3c28b}
+.wheel-disc{border-color:#e5c38e;box-shadow:0 0 0 5px #3d1b2a,0 0 45px #c52a5066,inset 0 0 20px #0008}
+.wheel-pointer{color:#f2d6a1}
+.wheel-result{color:#ead3b5}
+@keyframes buttonGlow{0%,100%{box-shadow:0 8px 25px #a20e3b33,inset 0 1px #fff3}50%{box-shadow:0 8px 35px #c41d4966,inset 0 1px #fff5}}
+@media(max-height:650px){header:after{margin-top:4px}.logo{font-size:clamp(30px,6vh,44px)}.panel:before{inset:5px}.card h2{font-size:clamp(23px,4.8vh,36px)}}
+@media(orientation:landscape) and (max-height:520px){header:after{display:none}}
+
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand">A couples game</div><div class="logo">SIP <span>OR</span> SIN</div><div class="tag">Temptation has consequences</div></header>
+<section id="setup" class="panel setup">
+<h2>Just the two of you.</h2>
+<p class="sub">One challenge at a time. Complete the sin and stay dry. Don't complete it, and take a sip.</p>
+<label for="p1">Player one</label><input id="p1" maxlength="18" placeholder="First name" autocomplete="off">
+<label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
+<label for="pace">Deck intensity</label>
+<select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
+<option value="all">Full deck · all six categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
+</select>
+<label for="cardsPerCategory">Cards per category</label>
+<select id="cardsPerCategory" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px">
+<option value="10" selected>10 cards · Recommended</option><option value="15">15 cards · Longer game</option><option value="20">20 cards · Extended game</option><option value="30">30 cards · Full category</option>
+</select>
+<p class="small" id="sessionLength" style="margin:0 0 4px">A full six-category game will include 60 randomly selected cards.</p>
+<label for="wheelCadence">Wheel of Temptation</label><select id="wheelCadence" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="5">Spin automatically every 5 cards</option><option value="3">Spin automatically every 3 cards</option><option value="10">Spin automatically every 10 cards</option><option value="0">Manual spins only</option></select>
+<button class="primary" id="start">Begin the evening</button>
+<p class="small">Only do what you both genuinely want to do. Either person can stop or change a boundary at any time. A declined challenge means the agreed sip forfeit, but never pressure anyone to drink. Alcohol-free sips work just as well.</p>
+</section>
+<section id="game" class="game hidden">
+<div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 60</span></div>
+<div class="journey" id="journey" aria-label="Progress through the six challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="scoreline"><span id="scoreOne">PLAYER ONE · 0 SIN / 0 SIP</span><span id="scoreTwo">PLAYER TWO · 0 SIN / 0 SIP</span><span id="streak" class="streak">✦ NO STREAK</span></div>
+<div class="progress"><i id="bar"></i></div>
+<div class="card-wrap"><article class="card">
+<div class="eyebrow" id="category">THE SPARK</div><div class="ornament">✦ ✦ ✦</div>
+<h2 id="challenge">Your first challenge awaits.</h2><p class="hint" id="hint">Complete the challenge to avoid the sip.</p>
+</article></div>
+<div class="actions" id="choices"><button class="done" id="completed">✓ I DID IT · SIN</button><button class="sip" id="declined">I DIDN'T · SIP</button></div>
+<div id="result" class="result" aria-live="polite"></div>
+<button class="next hidden" id="next">Next challenge</button>
+<button class="secondary hidden" id="fastForward" style="width:100%;margin-top:8px;border-color:#b99565;color:#f0d9b5">⇧ Fast-forward to next category</button>
+<p class="small hidden" id="fastForwardNote" style="text-align:center;margin:5px 0 0">Skip the remaining cards in this category and move up a level.</p>
+<div class="footer" style="justify-content:space-between;gap:8px"><button class="secondary" id="manualWheel" disabled>Wheel of Temptation</button><button class="secondary" id="end">End game</button></div>
+</section>
+</main>
+<div id="wheelModal" class="modal hidden"><div class="panel wheel-panel"><p class="wheel-kicker">THE FATE OF THE NEXT CHALLENGE</p><h2 class="wheel-title">Wheel of Temptation</h2><div class="wheel-stage"><div class="wheel-pointer">▼</div><div id="wheelDisc" class="wheel-disc"><span>DOUBLE<br>TROUBLE</span><span>TRIPLE<br>THREAT</span><span>SWAP<br>IT</span><span>BOTH<br>IN</span><span>YOUR<br>CHOICE</span><span>WILD<br>CARD</span><span>LUCKY<br>ESCAPE</span><span>RAISE THE<br>STAKES</span></div></div><p id="wheelResult" class="wheel-result" aria-live="polite">Give it a spin.</p><button class="primary" id="spinWheel">Spin the wheel</button><button class="secondary" id="wheelContinue" style="width:100%;margin-top:10px" disabled>Continue</button></div></div>
+<div id="skipConfirm" class="modal hidden"><div class="panel"><h2 id="skipConfirmTitle">Move up a level?</h2><p class="sub" id="skipConfirmText">This will skip the remaining challenges in this category. Are you sure?</p><button class="primary" id="confirmFastForward">Yes, fast-forward</button><button class="secondary" style="width:100%;margin-top:10px" id="cancelFastForward">Stay in this category</button></div></div>
+<div id="confirm" class="modal hidden"><div class="panel"><h2>End this game?</h2><p class="sub">Your current scores will be cleared when you return to setup.</p><button class="primary" id="yesEnd">End game</button><button class="secondary" style="width:100%;margin-top:10px" id="keep">Keep playing</button></div></div>
+<div id="finish" class="modal hidden"><div class="panel"><h2 class="finish-title">The evening is yours.</h2><p id="finishMessage" class="finish-sub">Every challenge has been played.</p><div class="finish-score"><div><strong id="finalOne">0</strong><small id="finalOneName">Player One · Sins</small></div><div><strong id="finalTwo">0</strong><small id="finalTwoName">Player Two · Sins</small></div></div><p id="finalDetails" class="sub" style="text-align:center"></p><button class="primary" id="replay">Play again</button><button class="secondary" id="newSetup" style="width:100%;margin-top:10px">Change players / settings</button></div></div>
+<script>
+const decks = [
+["The Spark",[
+"Give your partner a slow, lingering kiss that lasts at least 20 seconds.",
+"Kiss your partner's neck slowly, then stop just before they expect you to continue.",
+"Run your fingertips from your partner's shoulders down their arms, taking your time.",
+"Choose one place on your partner's body and kiss it three times.",
+"Sit close, pull your partner towards you and kiss them like you mean it.",
+"Give your partner a slow kiss, then whisper exactly where you want to kiss them next.",
+"Trace your fingertips along your partner's waist without kissing them.",
+"Kiss along your partner's jawline and finish with a kiss on the lips.",
+"Let your partner choose where you give them five slow kisses.",
+"Give your partner a 30-second shoulder and neck massage.",
+"Brush your lips against your partner's ear and neck without rushing into a kiss.",
+"Take your partner's hand and kiss each fingertip.",
+"Look your partner up and down, then give them a kiss somewhere unexpected.",
+"Give your partner a kiss that starts soft and gradually gets more passionate.",
+"Run your hands over your partner's clothed hips and waist for 20 seconds.",
+"Let your partner guide your hands to a place they'd like you to touch.",
+"Give your partner a slow kiss while holding their face in your hands.",
+"Kiss your partner's collarbone and shoulders.",
+"Pull your partner onto your lap and share a long kiss.",
+"Give your partner one minute of uninterrupted kissing. No talking.",
+"Ask your partner to name the one place they'd most like a lingering kiss tonight, then give them one.",
+"Take a suggestive photo together, keeping it private and within both of your comfort zones.",
+"Hold an ice cube in your mouth, then use the coolness for a slow kiss if your partner wants one.",
+"Give your partner a 30-second lap dance without speaking.",
+"Whisper a cheeky fantasy in your partner's ear, then seal it with a kiss.",
+"Let your partner choose a song and give them your best slow, teasing dance.",
+"Kiss your partner somewhere you have never kissed them before, if they welcome it.",
+"Take turns describing one outfit you would love to see the other wear tonight.",
+"Let your partner guide your hands for 30 seconds, over clothing and within agreed boundaries.",
+"Share a deliberately flirtatious selfie together. No sharing it with anyone else."
+]],
+["Getting Closer",[
+"Give your partner a slow massage, including their back, shoulders and thighs.",
+"Kiss your way from your partner's knee up their thigh, stopping wherever they ask.",
+"Spend 30 seconds kissing and gently touching your partner's chest.",
+"Let your partner guide your hands over their body for one full minute.",
+"Take off one item of your partner's clothing, if they want you to.",
+"Give your partner a slow kiss on their inner thigh.",
+"Use your lips and fingertips to tease your partner's neck and shoulders for 45 seconds.",
+"Let your partner choose a body part for you to kiss for 30 seconds.",
+"Give your partner a sensual hand massage, then kiss their palm.",
+"Run your hands over your partner's back, waist and hips, slowly and deliberately.",
+"Give your partner a kiss on their stomach, then another lower down, where they choose.",
+"Spend one minute kissing your partner anywhere above the waist.",
+"Let your partner sit or lie comfortably while you give them a slow full-body massage, staying within their boundaries.",
+"Kiss your partner's thighs and let them decide how close you get to more intimate areas.",
+"Take your time kissing your partner's chest, breasts or nipples, if that's welcome.",
+"Let your partner choose: a long kiss, a thigh kiss or a slow massage.",
+"Give your partner a teasing kiss, pull away, then make them wait ten seconds for another.",
+"Explore your partner's body with your fingertips for one minute, avoiding their usual obvious spots.",
+"Whisper one thing you'd love to do to your partner, then demonstrate with a kiss.",
+"Give your partner a sensual massage while they keep their eyes closed.",
+"Let your partner choose a texture or sensation, such as a soft fabric or cool fingertips, for a 60-second tease.",
+"Take a private, suggestive photo of your partner, only if they actively want one; agree whether to keep or delete it.",
+"Give your partner a slow striptease, stopping at any point they choose.",
+"Use an ice cube to trace a cool line along your partner's arm, neck or thigh, avoiding sensitive areas.",
+"Ask your partner to choose: a blindfold, a feather-light touch or a slow massage.",
+"Give your partner a 60-second massage while they direct where you focus.",
+"Tell your partner one naughty thought you've had about them recently.",
+"Let your partner choose a favourite piece of clothing for you to wear or model.",
+"Take turns giving each other a slow kiss while one hand stays exactly where the other places it.",
+"Let your partner choose a toy or sensation you'd both be comfortable exploring another time."
+]],
+["Turn Up the Heat",[
+"Give your partner a slow, passionate kiss while your hands explore their body.",
+"Spend one minute kissing your partner's breasts or chest, if they want that.",
+"Use your hands to gently tease your partner between their thighs over their underwear.",
+"Give your partner a slow inner-thigh kiss, getting as close to their underwear as they invite.",
+"Let your partner guide your hand over their genitals, over or under clothing as agreed.",
+"Give your partner a sensual breast or chest massage for one minute.",
+"Kiss your way down your partner's stomach and pause at their waistband.",
+"Let your partner choose where you touch them for the next 60 seconds.",
+"Take turns giving each other a 30-second lap dance, fully clothed or with whatever level of undressing you both agree to.",
+"Spend one minute kissing, licking or gently sucking your partner's neck or chest.",
+"Touch your partner slowly over their underwear for 45 seconds, following their guidance.",
+"Give your partner a long kiss while they hold your wrists wherever they want them.",
+"Let your partner undress one item of clothing from you, if you are both comfortable.",
+"Give your partner a teasing massage that moves from their hips to their upper thighs.",
+"Use your fingertips to trace around your partner's underwear without going underneath.",
+"Let your partner place your hand exactly where they want to be touched.",
+"Give your partner a slow kiss on their lower stomach, then ask them to choose what happens next.",
+"Spend 60 seconds exploring your partner's body with kisses, following their reactions and guidance.",
+"Give your partner a sensual massage with extra attention to their hips and thighs.",
+"Choose one intimate place your partner enjoys being kissed and spend a full minute there.",
+"Let your partner use a vibrator on you for one minute, if you both want to and have one available.",
+"Give your partner a one-minute lap dance, letting them choose whether you get closer.",
+"Use an ice cube to tease your partner's inner thigh, stopping well before any area they haven't invited you to touch.",
+"Let your partner guide your hand over their underwear for one minute.",
+"Take a private photo showing only a detail your partner chooses, such as lips, hands or legs.",
+"Give your partner a slow kiss, then ask them to show you where they'd like the next one.",
+"Let your partner choose a sensation: warm hands, cool fingertips or a soft fabric against their skin.",
+"Perform a 30-second striptease to a song chosen by your partner.",
+"Whisper a fantasy scenario and let your partner decide whether to play along for one minute.",
+"Give your partner a minute of intimate attention with hands, following their direction and boundaries."
+]],
+["Naughty But Nice",[
+"Give your partner oral pleasure for two minutes, at a pace and intensity they guide.",
+"Use your fingers to pleasure your partner intimately for two minutes, following their guidance.",
+"Let your partner guide your mouth to the places they'd most like to be kissed or licked.",
+"Give your partner head for one minute, if that's something you both want.",
+"Let your partner use their hand to pleasure you for one minute, guiding them as you like.",
+"Spend two minutes giving your partner intimate attention with your hands.",
+"Give your partner a slow, teasing kiss between their thighs, then let them decide whether you continue.",
+"Let your partner choose between oral pleasure, fingering or a sensual massage.",
+"Use your mouth to tease your partner's inner thighs before moving to wherever they invite you.",
+"Give your partner one minute of oral attention, then switch to kisses and teasing.",
+"Let your partner guide your fingers during intimate touching for one minute.",
+"Take turns giving each other oral attention for one minute each, if mutually wanted.",
+"Give your partner a sensual hand job or intimate hand stimulation for two minutes, guided by them.",
+"Let your partner choose the position for a two-minute make-out session that can become more intimate.",
+"Give your partner oral pleasure while they guide the pace and pressure.",
+"Spend one minute touching your partner intimately, then one minute kissing them slowly.",
+"Let your partner choose one intimate act from this card: oral, fingering or hand stimulation.",
+"Give your partner a teasing minute of oral attention, stopping when they ask or when the timer ends.",
+"Let your partner guide your hand or mouth to exactly where they want attention.",
+"Give your partner two minutes of uninterrupted intimate attention, using your hands or mouth as agreed.",
+"Ask your partner a dirty question: what is one thing they'd love you to do more often? Answer honestly in return.",
+"If you both want to, use a vibrator together for two minutes, with the receiver guiding it.",
+"Give your partner two minutes of oral attention, if mutually wanted, and let them guide you.",
+"Let your partner guide your fingers during a two-minute intimate touching challenge.",
+"Take a suggestive photo for your partner, choosing together what is comfortable to show.",
+"Let your partner sit on your face only if you both actively want that; agree a clear stop signal first.",
+"Take turns sharing one fantasy each. You can keep it as talk or act out a small part together.",
+"Use a cool sensation, such as an ice cube wrapped in a thin cloth, during a one-minute tease.",
+"Give your partner a two-minute sensual hand stimulation challenge, guided by them.",
+"Let your partner choose between oral attention, intimate hand play or a toy, with no pressure to choose any option."
+]],
+["No Turning Back",[
+"Give your partner five uninterrupted minutes of oral pleasure, with their guidance.",
+"Spend three minutes pleasuring your partner with your fingers, following their pace and feedback.",
+"Let your partner choose oral, fingering or hand stimulation and give them three minutes of it.",
+"Take turns giving each other oral pleasure for two minutes each, if you both want to.",
+"Give your partner a slow, sensual striptease, removing up to three items of clothing.",
+"Let your partner take the lead for the next five minutes. Follow their agreed instructions.",
+"Give your partner a combination of kissing, touching and oral attention for three minutes.",
+"Spend three minutes focused entirely on your partner's pleasure, using the touch they choose.",
+"Let your partner choose a position and guide a five-minute make-out and touch session.",
+"Give your partner intimate attention with your mouth for three minutes, then finish with a long kiss.",
+"Let your partner guide your fingers for three minutes of intimate pleasure.",
+"Take turns being in charge for two minutes each: one gives instructions, the other follows within agreed limits.",
+"Give your partner a full five-minute sensual massage that can become more intimate if you both want.",
+"Let your partner choose one intimate activity and stay focused on it for four minutes.",
+"Give your partner a slow, teasing build-up with kisses and touches for three minutes before they choose what happens next.",
+"Spend three minutes giving your partner oral or hand stimulation, whichever they choose.",
+"Let your partner decide where your hands and mouth go for the next three minutes.",
+"Give your partner a passionate kiss, then move into three minutes of intimate touching they direct.",
+"Take turns giving and receiving pleasure for three minutes each, choosing the activity together.",
+"Make the next five minutes all about your partner's pleasure. They choose the touch, pace and activity.",
+"Spend three minutes exploring a sensation your partner chooses, such as a vibrator, soft fabric or cool touch.",
+"Let your partner direct a three-minute intimate session, choosing the pace and what feels good.",
+"Give your partner a slow, confident striptease and finish with a long kiss.",
+"If you both want to, spend two minutes using a vibrator together, with clear guidance and check-ins.",
+"Let your partner choose a fantasy to act out for three minutes, keeping it within agreed limits.",
+"Give your partner three minutes of oral or hand attention, whichever they choose and actively want.",
+"Take turns being in control for two minutes each, with a clear stop signal and agreed boundaries.",
+"Let your partner direct a private photo session, then decide together whether to keep or delete the images.",
+"Try a three-minute combination of kissing, intimate touch and a sensation your partner chooses.",
+"Ask your partner to choose one intimate activity for the next three minutes. Their choice can be a kiss or massage instead."
+]],
+["Wild Cards",[
+"Both players remove one item of clothing, if comfortable, then share a 30-second kiss.",
+"Your partner gets to choose one place on your body for a one-minute kiss-and-touch challenge.",
+"Choose: give head, receive head, or take a two-minute intimate massage. Your partner chooses the order.",
+"Swap roles: the person who usually takes the lead must let the other lead for three minutes.",
+"Blindfold your partner and give them one minute of kisses and gentle touches, staying within agreed limits.",
+"Let your partner choose a body part for a two-minute oral or kissing challenge.",
+"Give your partner a one-minute lap dance, then let them return the favour.",
+"Each player names one intimate touch they enjoy. The other demonstrates it for 30 seconds.",
+"Your partner chooses: one minute of fingering, oral attention or hand stimulation.",
+"Spend two minutes kissing and touching each other at the same time, following each other's lead.",
+"Let your partner pick a card category and complete a challenge from it together.",
+"Give your partner three slow kisses in three places of their choice, including an intimate area if invited.",
+"Take turns giving each other one minute of undivided attention using hands or mouth.",
+"One player closes their eyes. The other chooses where to give five kisses.",
+"Your partner gets to direct a 90-second sensual session. You can agree the boundaries before starting.",
+"Choose one: a slow striptease, a lap dance or a two-minute massage.",
+"Give your partner a surprise kiss somewhere intimate, only where they've said is welcome.",
+"Both players choose one intimate activity and spend two minutes taking turns.",
+"Your partner gets to choose the next three minutes: kissing, touching, oral or massage.",
+"Make up your own naughty challenge. Your partner must agree to it before you begin.",
+"Truth or tease: ask one dirty question. The other answers or gives a 30-second lap dance.",
+"Photo dare: take a private, suggestive photo together, then agree together whether it stays or is deleted.",
+"Toy time: if you have one and both want to, let your partner choose a toy or sensation for a one-minute challenge.",
+"Ice breaker: use a wrapped ice cube for a brief cool-touch challenge, avoiding sensitive areas.",
+"Role reversal: swap who leads for the next two minutes, staying within agreed boundaries.",
+"Your partner chooses: a slow striptease, a lap dance or a passionate two-minute kiss.",
+"Whisper a fantasy to each other. Choose together whether to act out a small part or leave it to imagination.",
+"Give your partner a two-minute intimate session using hands or mouth, only where invited.",
+"Both in: choose one sensation or touch you both enjoy and explore it together for 90 seconds.",
+"Wildcard choice: your partner picks any category and chooses a challenge from it, or invents one you both approve."
+]]
+];
+const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
+let cards=[],activeLevels=[],index=0,answered=0,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function updateScores(){
+  $("scoreOne").textContent=`${players[0].toUpperCase()} · ${scores[0]} SIN / ${sips[0]} SIP`;
+  $("scoreTwo").textContent=`${players[1].toUpperCase()} · ${scores[1]} SIN / ${sips[1]} SIP`;
+  $("streak").textContent=streaks[turn]>1?`✦ ${streaks[turn]} SIN STREAK`:`✦ ${streaks[turn]||0} STREAK`;
+}
+function updateJourney(){
+  const activeLevel=cards[index]?.level??5;
+  [...$("journey").children].forEach((segment,i)=>{
+    segment.className=!activeLevels.includes(i)?"inactive":i<activeLevel?"past":i===activeLevel?"current":"";
+  });
+}
+function showCard(){
+  locked=false;
+  $("fastForward").classList.add("hidden");$("fastForwardNote").classList.add("hidden");
+  const cardEl=document.querySelector(".card");
+  cardEl.classList.remove("deal");void cardEl.offsetWidth;cardEl.classList.add("deal");
+  $("choices").classList.remove("hidden");$("next").classList.add("hidden");$("next").textContent="Next challenge";$("result").textContent="";
+  const c=cards[index];
+  $("turn").textContent=players[turn].toUpperCase()+"'S TURN";
+  $("count").textContent=`CARD ${index+1} / ${cards.length}`;
+  $("bar").style.width=((index+1)/cards.length*100)+"%";
+  $("category").textContent=c.category.toUpperCase();
+  $("challenge").textContent=c.text;
+  let effectText="Complete the challenge and earn a SIN. Refuse it and take a SIP. Keep it consensual, keep it fun.";
+  if(nextEffect){const names={double:"Next refusal: 2 sips.",triple:"Next refusal: 3 sips.",escape:"Next refusal: no sip forfeit.",both:"Both players attempt this challenge.",raise:"Next refusal: 2 sips. The following card is a Wild Card."};effectText+=" ✦ "+(names[nextEffect]||"");}
+  $("hint").textContent=effectText;
+  $("manualWheel").disabled=!locked;
+  updateJourney();updateScores();
+}
+function start(){
+  players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];
+  const mode=$("pace").value;
+  // Randomly select the chosen number of prompts from each active category.
+  // The full source deck remains intact, so every new game gets a fresh selection.
+  activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
+  const perCategory=Math.min(Number($("cardsPerCategory").value)||10,30);
+  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))).slice(0,perCategory) : []);
+  index=0;answered=0;wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
+  $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
+  const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
+  document.body.appendChild(intro);
+  showCard();
+  window.setTimeout(()=>intro.remove(),980);
+}
+function choose(done){
+  if(locked)return;locked=true;answered++;
+  if(nextEffect==="both"){
+    if(done){scores[0]++;scores[1]++;streaks[0]++;streaks[1]++;$("result").textContent="Both players completed the shared challenge. Two SINs earned.";}
+    else{sips[0]++;sips[1]++;streaks=[0,0];$("result").textContent="Both players were in. The shared challenge was declined, so each takes one sip.";}
+  } else if(done){scores[turn]++;streaks[turn]++;$("result").textContent=players[turn]+" completed the sin. No sip.";}
+  else{
+    const multiplier=nextEffect==="double"||nextEffect==="raise"?2:nextEffect==="triple"?3:nextEffect==="escape"?0:1;
+    if(multiplier===0){$("result").textContent=players[turn]+" declined. Lucky Escape: no sip this time.";}
+    else {sips[turn]+=multiplier;$("result").textContent=players[turn]+" didn't complete the challenge. Take "+multiplier+" sip"+(multiplier===1?".":"s.");}
+    streaks[turn]=0;
+  }
+  nextEffect=null;
+  if(wildAfterNext){queuedWild=true;wildAfterNext=false;}
+  $("choices").classList.add("hidden");$("next").classList.remove("hidden");$("manualWheel").disabled=false;
+  const currentLevel=cards[index].level;
+  const nextCard=cards.slice(index+1).find(c=>c.level>currentLevel);
+  if(nextCard){$("fastForward").textContent="⇧ Fast-forward to "+nextCard.category;$("fastForward").classList.remove("hidden");$("fastForwardNote").classList.remove("hidden");}
+  updateScores();
+  if(streaks[turn]>=3){$("result").textContent+=` ✦ ${streaks[turn]} SIN STREAK!`;}
+}
+const wheelOutcomes=[
+ {key:"double",title:"Double Trouble",desc:"The next refusal is worth 2 sips."},
+ {key:"triple",title:"Triple Threat",desc:"The next refusal is worth 3 sips."},
+ {key:"swap",title:"Swap It",desc:"The other player takes the next turn."},
+ {key:"both",title:"Both In",desc:"Treat the next challenge as a joint attempt: complete it together for 2 SINs, or decline together for 1 sip each."},
+ {key:"choice",title:"Your Choice",desc:"Choose the category for the next challenge."},
+ {key:"wild",title:"Wildcard",desc:"The next challenge will be drawn from Wild Cards."},
+ {key:"escape",title:"Lucky Escape",desc:"The next refusal carries no sip forfeit."},
+ {key:"raise",title:"Raise the Stakes",desc:"The next refusal is 2 sips, then the following challenge is a Wild Card."}
+];
+function openWheel(auto=false){if(!locked&&!auto)return;pendingAuto=auto;$("wheelModal").classList.remove("hidden");$("spinWheel").disabled=false;$("wheelContinue").disabled=true;$("wheelResult").textContent="Give it a spin.";$("wheelDisc").style.transform="rotate(0deg)";}
+function spinWheel(){
+  $("spinWheel").disabled=true;
+  let n=Math.floor(Math.random()*wheelOutcomes.length);if(n===lastWheel)n=(n+1+Math.floor(Math.random()*7))%8;lastWheel=n;
+  const outcome=wheelOutcomes[n];const rotation=360*6+(360-n*45-22.5);
+  $("wheelDisc").style.transform=`rotate(${rotation}deg)`;
+  window.setTimeout(()=>{
+    $("wheelResult").innerHTML="<strong>"+outcome.title+"</strong><br>"+outcome.desc;
+    if(outcome.key==="swap"){if(pendingAuto)turn=1-turn;else swapNext=true;}
+    else if(outcome.key==="choice"){
+      const names=activeLevels.map(i=>decks[i][0]);const chosen=window.prompt("Choose the next category:\n"+names.map((x,i)=>(i+1)+". "+x).join("\n"));
+      const nChoice=Number(chosen)-1;const level=activeLevels[nChoice];if(Number.isInteger(nChoice)&&level!==undefined){const targetIndex=pendingAuto?index:index+1;const pos=cards.findIndex((c,i)=>i>targetIndex&&c.level===level);if(pos>targetIndex){[cards[targetIndex],cards[pos]]=[cards[pos],cards[targetIndex]];} }
+    } else if(outcome.key==="wild"){queuedWild=true;}
+    else {nextEffect=outcome.key;}
+    if(outcome.key==="raise")wildAfterNext=true;
+    $("wheelContinue").disabled=false;$("spinWheel").textContent="Spun";
+    updateScores();
+  },4100);
+}
+function closeWheel(){$("wheelModal").classList.add("hidden");$("spinWheel").textContent="Spin the wheel";if(pendingAuto){pendingAuto=false;if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}}
+
+function finishGame(){
+  $("game").classList.add("hidden");
+  const winner=scores[0]===scores[1]?"It's a tie.":scores[0]>scores[1]?`${players[0]} takes the crown.`:`${players[1]} takes the crown.`;
+  $("finishMessage").textContent=winner;
+  $("finalOne").textContent=scores[0];$("finalTwo").textContent=scores[1];
+  $("finalOneName").textContent=players[0]+" · Sins";$("finalTwoName").textContent=players[1]+" · Sins";
+  $("finalDetails").textContent=`${players[0]} took ${sips[0]} sips. ${players[1]} took ${sips[1]} sips. ${cards.length} challenges played.`;
+  $("finish").classList.remove("hidden");
+}
+function updateSessionLength(){
+  const mode=$("pace").value;
+  const categoryCount=mode==="all"?6:mode==="warm"?3:4;
+  const perCategory=Number($("cardsPerCategory").value)||10;
+  const total=categoryCount*perCategory;
+  $("sessionLength").textContent=`This game will include ${total} randomly selected cards (${perCategory} per category across ${categoryCount} ${categoryCount===1?"category":"categories"}).`;
+}
+$("pace").addEventListener("change",updateSessionLength);
+$("cardsPerCategory").addEventListener("change",updateSessionLength);
+updateSessionLength();
+$("start").addEventListener("click",start);
+$("completed").addEventListener("click",()=>choose(true));
+$("declined").addEventListener("click",()=>choose(false));
+function advanceChallenge(skipCategory=false){
+  if(skipCategory){
+    const currentLevel=cards[index].level;
+    const nextPos=cards.findIndex((c,i)=>i>index&&c.level>currentLevel);
+    if(nextPos>index+1)cards.splice(index+1,nextPos-index-1);
+  }
+  index++;
+  if(swapNext){swapNext=false;}else{turn=1-turn;}
+  if(index>=cards.length){finishGame();return;}
+  if(wheelCadence>0&&answered%wheelCadence===0){openWheel(true);}
+  else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}
+}
+$("next").addEventListener("click",()=>advanceChallenge(false));
+$("fastForward").addEventListener("click",()=>{
+  const currentLevel=cards[index]?.level;
+  const nextCard=cards.slice(index+1).find(c=>c.level>currentLevel);
+  if(!nextCard)return;
+  $("skipConfirmTitle").textContent="Fast-forward to "+nextCard.category+"?";
+  $("skipConfirmText").textContent="You'll skip the remaining challenges in "+cards[index].category+" and move straight to "+nextCard.category+". Your scores and sip totals will stay the same. Are you sure?";
+  $("skipConfirm").classList.remove("hidden");
+});
+$("confirmFastForward").addEventListener("click",()=>{
+  $("skipConfirm").classList.add("hidden");
+  advanceChallenge(true);
+});
+$("cancelFastForward").addEventListener("click",()=>$("skipConfirm").classList.add("hidden"));
+$("manualWheel").addEventListener("click",()=>openWheel(false));
+$("spinWheel").addEventListener("click",spinWheel);
+$("wheelContinue").addEventListener("click",closeWheel);
+$("replay").addEventListener("click",start);
+$("newSetup").addEventListener("click",()=>{$("finish").classList.add("hidden");$("setup").classList.remove("hidden");});
+$("end").addEventListener("click",()=>$("confirm").classList.remove("hidden"));
+$("keep").addEventListener("click",()=>$("confirm").classList.add("hidden"));
+$("yesEnd").addEventListener("click",()=>{$("confirm").classList.add("hidden");$("game").classList.add("hidden");$("setup").classList.remove("hidden");});
+</script>
+</body></html>
