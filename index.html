@@ -258,17 +258,17 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
 <label for="pace">Deck intensity</label>
 <select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
-<option value="all">Full deck · all six core categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option><option value="dark">After Dark · all seven categories, including After Dark</option>
+<option value="all">Full deck · five core categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–5</option><option value="dark">After Dark · all six categories, including After Dark</option>
 </select>
-<label for="cardsPerCategory">Cards per category</label><select id="cardsPerCategory" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="10" selected>10 cards · 60 total</option><option value="15">15 cards · 90 total</option><option value="20">20 cards · 120 total</option><option value="30">30 cards · 180 total</option></select>
-<p class="small" style="margin:2px 0 4px">After Dark mode adds a dedicated seventh category from the start. The in-game toggle still adds optional intimate challenges to the remaining late-game categories.</p>
+<label for="cardsPerCategory">Cards per category</label><select id="cardsPerCategory" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="10" selected>10 cards per category</option><option value="15">15 cards per category</option><option value="20">20 cards per category</option><option value="30">30 cards per category</option></select>
+<p class="small" style="margin:2px 0 4px">After Dark mode includes a dedicated final category from the start. Wild Cards can appear randomly from category three onwards. The in-game toggle still adds optional intimate challenges to the remaining late-game categories.</p>
 <label for="wheelCadence">Wheel of Temptation</label><select id="wheelCadence" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="5">Spin automatically every 5 cards</option><option value="3">Spin automatically every 3 cards</option><option value="10">Spin automatically every 10 cards</option><option value="0">Manual spins only</option></select>
 <button class="primary" id="start">Begin the evening</button>
 <p class="small">Only do what you both genuinely want to do. Either person can stop or change a boundary at any time. A declined challenge means the agreed sip forfeit, but never pressure anyone to drink. Alcohol-free sips work just as well.</p>
 </section>
 <section id="game" class="game hidden">
 <div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 120</span></div>
-<div class="journey" id="journey" aria-label="Progress through the seven challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="journey" id="journey" aria-label="Progress through the six challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="scoreline"><span id="scoreOne">PLAYER ONE · 0 SIN / 0 SIP</span><span id="scoreTwo">PLAYER TWO · 0 SIN / 0 SIP</span><span id="streak" class="streak">✦ NO STREAK</span></div>
 <div class="progress"><i id="bar"></i></div>
 <div class="card-wrap"><article class="card">
@@ -447,8 +447,9 @@ const decks = [
 "Let your partner direct a private photo session, then decide together whether to keep or delete the images.",
 "Try a three-minute combination of kissing, intimate touch and a sensation your partner chooses.",
 "Ask your partner to choose one intimate activity for the next three minutes. Their choice can be a kiss or massage instead."
-]],
-["Wild Cards",[
+]]
+];
+const wildCardDeck = [
 "Both players remove one item of clothing, if comfortable, then share a 30-second kiss.",
 "Your partner gets to choose one place on your body for a one-minute kiss-and-touch challenge.",
 "Choose: give head, receive head, or take a two-minute intimate massage. Your partner chooses the order.",
@@ -479,7 +480,6 @@ const decks = [
 "Give your partner a two-minute intimate session using hands or mouth, only where invited.",
 "Both in: choose one sensation or touch you both enjoy and explore it together for 90 seconds.",
 "Wildcard choice: your partner picks any category and chooses a challenge from it, or invents one you both approve."
-]]
 ];
 const afterDarkDecks = {
   4: [
@@ -621,9 +621,17 @@ function start(){
   players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];
   const mode=$("pace").value;
   // Shuffle within each category so the evening naturally builds through the selected stages.
-  activeLevels=decks.map((d,level)=>level).filter(level=>(mode==="all"&&level<=5)||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2&&level<=5)||(mode==="dark"&&level>=0));
+  activeLevels=decks.map((d,level)=>level).filter(level=>(mode==="all"&&level<=5)||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2&&level<=4)||(mode==="dark"&&level>=0));
   const cardsPerCategory=Number($("cardsPerCategory").value)||10;
-  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>level===6?({category:d[0],text,level,afterDark:true,source:"mode",duration:[60,90,120][Math.floor(Math.random()*3)]}):({category:d[0],text,level}))).slice(0,cardsPerCategory) : []);
+  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>level===5?({category:d[0],text,level,afterDark:true,source:"mode",duration:[60,90,120][Math.floor(Math.random()*3)]}):({category:d[0],text,level}))).slice(0,cardsPerCategory) : []);
+  // Wild Cards are surprise draws from category three onwards, never a standalone stage.
+  const lateStart=cards.findIndex(c=>c.level>=2);
+  if(lateStart>=0){
+    const lateCount=cards.length-lateStart;
+    const wildCount=Math.min(wildCardDeck.length,Math.max(1,Math.floor(lateCount/5)));
+    const wilds=shuffle(wildCardDeck.slice()).slice(0,wildCount).map(text=>({category:"Wild Card",text,level:2,wild:true}));
+    wilds.forEach(card=>{const pos=lateStart+Math.floor(Math.random()*(cards.length-lateStart+1));cards.splice(pos,0,card);});
+  }
   index=0;answered=0;afterDarkEnabled=false;updateAfterDarkButton();wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
   $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
   const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
@@ -681,7 +689,7 @@ function spinWheel(){
     updateScores();
   },4100);
 }
-function closeWheel(){$("wheelModal").classList.add("hidden");$("spinWheel").textContent="Spin the wheel";if(pendingAuto){pendingAuto=false;if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}}
+function closeWheel(){$("wheelModal").classList.add("hidden");$("spinWheel").textContent="Spin the wheel";if(pendingAuto){pendingAuto=false;if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.wild);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}}
 
 function finishGame(){
   $("game").classList.add("hidden");
@@ -708,7 +716,7 @@ function advanceChallenge(skipCategory=false){
   if(swapNext){swapNext=false;}else{turn=1-turn;}
   if(index>=cards.length){finishGame();return;}
   if(wheelCadence>0&&answered%wheelCadence===0){openWheel(true);}
-  else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.level===5);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}
+  else{if(queuedWild){const pos=cards.findIndex((c,i)=>i>index&&c.wild);if(pos>index){[cards[index],cards[pos]]=[cards[pos],cards[index]];}queuedWild=false;}showCard();}
 }
 $("next").addEventListener("click",()=>advanceChallenge(false));
 $("fastForward").addEventListener("click",()=>advanceChallenge(true));
