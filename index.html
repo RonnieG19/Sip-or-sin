@@ -522,6 +522,11 @@ const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di
 let cards=[],activeLevels=[],index=0,answered=0,afterDarkEnabled=false,timerRemaining=0,timerInterval=null,timerRunning=false,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function personalizeChallenge(text){
+  const partner=players[1-turn];
+  const possessive=partner.endsWith("s")?partner+"'":partner+"'s";
+  return text.replace(/\byour partner's\b/gi,possessive).replace(/\byour partner\b/gi,partner);
+}
 function updateScores(){
   $("scoreOne").textContent=`${players[0].toUpperCase()} · ${scores[0]} SIN / ${sips[0]} SIP`;
   $("scoreTwo").textContent=`${players[1].toUpperCase()} · ${scores[1]} SIN / ${sips[1]} SIP`;
@@ -572,7 +577,7 @@ function showCard(){
   $("count").textContent=`CARD ${index+1} / ${cards.length}`;
   $("bar").style.width=((index+1)/cards.length*100)+"%";
   $("category").textContent=c.category.toUpperCase();
-  $("challenge").textContent=c.text;
+  $("challenge").textContent=personalizeChallenge(c.text);
   let effectText="Complete the challenge and earn a SIN. Refuse it and take a SIP. Keep it consensual, keep it fun.";
   if(nextEffect){const names={double:"Next refusal: 2 sips.",triple:"Next refusal: 3 sips.",escape:"Next refusal: no sip forfeit.",both:"Both players attempt this challenge.",raise:"Next refusal: 2 sips. The following card is a Wild Card."};effectText+=" ✦ "+(names[nextEffect]||"");}
   $("hint").textContent=effectText;
