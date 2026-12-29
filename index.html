@@ -177,6 +177,9 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 @media(orientation:landscape) and (max-height:520px){header:after{display:none}}
 
 .after-dark-toggle{border-color:#c6a36b;color:#f0dfbd;background:linear-gradient(135deg,#24131b,#120a10);font-size:clamp(9px,1.45vh,11px);padding:9px 11px;letter-spacing:.04em}.after-dark-toggle.on{background:linear-gradient(110deg,#5b1730,#9c2448);box-shadow:0 0 18px #c38b4a44;color:#fff1d4;border-color:#e2c58d}.after-dark-note{font-size:10px;color:#d6bd91;text-align:center;margin:0;flex:0 0 100%}
+
+.challenge-timer{display:none;max-width:260px;margin:12px auto 4px;padding:12px 16px;border:1px solid #b99565;border-radius:14px;background:linear-gradient(135deg,#24131b,#100a10);text-align:center;color:#f0dfbd}
+.challenge-timer.visible{display:block}.challenge-timer strong{display:block;font:600 clamp(25px,5vh,36px) Georgia,serif;color:#f3d69e;letter-spacing:.08em;font-variant-numeric:tabular-nums}.challenge-timer small{display:block;color:#d6bd91;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.timer-actions{display:flex;justify-content:center;gap:8px;margin-top:8px}.timer-actions button{font-size:11px;padding:7px 12px}.timer-status{font-size:10px;color:#d6bd91;margin-top:5px}
 </style>
 </head>
 <body>
@@ -204,7 +207,7 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <div class="progress"><i id="bar"></i></div>
 <div class="card-wrap"><article class="card">
 <div class="eyebrow" id="category">THE SPARK</div><div class="ornament">✦ ✦ ✦</div>
-<h2 id="challenge">Your first challenge awaits.</h2><p class="hint" id="hint">Complete the challenge to avoid the sip.</p>
+<h2 id="challenge">Your first challenge awaits.</h2><p class="hint" id="hint">Complete the challenge to avoid the sip.</p><div id="challengeTimer" class="challenge-timer"><small>After Dark timer</small><strong id="timerDisplay">02:00</strong><div class="timer-actions"><button class="secondary" id="timerStart">Start timer</button><button class="secondary" id="timerPause" disabled>Pause</button><button class="secondary" id="timerReset">Reset</button></div><div id="timerStatus" class="timer-status">Start when you are ready · maximum 2 minutes</div></div>
 </article></div>
 <div class="actions" id="choices"><button class="done" id="completed">✓ I DID IT · SIN</button><button class="sip" id="declined">I DIDN'T · SIP</button></div>
 <div id="result" class="result" aria-live="polite"></div>
@@ -449,7 +452,7 @@ const afterDarkDecks = {
   ]
 };
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
-let cards=[],activeLevels=[],index=0,answered=0,afterDarkEnabled=false,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
+let cards=[],activeLevels=[],index=0,answered=0,afterDarkEnabled=false,timerRemaining=0,timerInterval=null,timerRunning=false,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function updateScores(){
@@ -463,6 +466,33 @@ function updateJourney(){
     segment.className=!activeLevels.includes(i)?"inactive":i<activeLevel?"past":i===activeLevel?"current":"";
   });
 }
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}timerRunning=false;}
+function renderTimer(){
+  const m=Math.floor(timerRemaining/60),sec=timerRemaining%60;
+  $("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+  $("timerStart").textContent=timerRemaining===0?"Finished":(timerRunning?"Running":"Start timer");
+  $("timerStart").disabled=timerRunning||timerRemaining===0;
+  $("timerPause").disabled=!timerRunning;
+}
+function prepareTimer(card){
+  stopTimer();
+  const box=$("challengeTimer");
+  if(!card.afterDark||!card.duration){box.classList.remove("visible");timerRemaining=0;return;}
+  timerRemaining=Math.min(120,card.duration);box.classList.add("visible");
+  $("timerStatus").textContent="Start when you are ready · maximum 2 minutes";
+  renderTimer();
+}
+function startTimer(){
+  if(timerRunning||timerRemaining<=0)return;
+  timerRunning=true;renderTimer();
+  timerInterval=setInterval(()=>{
+    timerRemaining=Math.max(0,timerRemaining-1);
+    if(timerRemaining===0){stopTimer();$("timerStatus").textContent="Time's up · finish whenever you're ready";}
+    renderTimer();
+  },1000);
+}
+function pauseTimer(){stopTimer();$("timerStatus").textContent="Paused · resume when ready";renderTimer();}
+function resetTimer(){stopTimer();const c=cards[index];timerRemaining=Math.min(120,c?.duration||120);$("timerStatus").textContent="Reset · start when you are ready";renderTimer();}
 function showCard(){
   locked=false;
   $("fastForward").classList.add("hidden");$("fastForwardNote").classList.add("hidden");
@@ -470,6 +500,7 @@ function showCard(){
   cardEl.classList.remove("deal");void cardEl.offsetWidth;cardEl.classList.add("deal");
   $("choices").classList.remove("hidden");$("next").classList.add("hidden");$("next").textContent="Next challenge";$("result").textContent="";
   const c=cards[index];
+  prepareTimer(c);
   $("turn").textContent=players[turn].toUpperCase()+"'S TURN";
   $("count").textContent=`CARD ${index+1} / ${cards.length}`;
   $("bar").style.width=((index+1)/cards.length*100)+"%";
@@ -495,7 +526,7 @@ function toggleAfterDark(){
       // Only add cards to categories that have not already been completed.
       const remaining=cards.some((c,i)=>i>index&&c.level===level);
       if(!remaining)return;
-      const chosen=shuffle(afterDarkDecks[level].slice()).slice(0,5).map(text=>({category:decks[level][0],text,level,afterDark:true}));
+      const chosen=shuffle(afterDarkDecks[level].slice()).slice(0,5).map((text)=>({category:decks[level][0],text,level,afterDark:true,duration:[60,90,120][Math.floor(Math.random()*3)]}));
       let insertAt=-1;
       for(let i=index+1;i<cards.length;i++)if(cards[i].level===level)insertAt=i+1;
       if(insertAt<0)return;
@@ -529,7 +560,7 @@ function start(){
   window.setTimeout(()=>intro.remove(),980);
 }
 function choose(done){
-  if(locked)return;locked=true;answered++;
+  if(locked)return;locked=true;stopTimer();
   if(nextEffect==="both"){
     if(done){scores[0]++;scores[1]++;streaks[0]++;streaks[1]++;$("result").textContent="Both players completed the shared challenge. Two SINs earned.";}
     else{sips[0]++;sips[1]++;streaks=[0,0];$("result").textContent="Both players were in. The shared challenge was declined, so each takes one sip.";}
@@ -590,6 +621,9 @@ function finishGame(){
   $("finish").classList.remove("hidden");
 }
 $("start").addEventListener("click",start);
+$("timerStart").addEventListener("click",startTimer);
+$("timerPause").addEventListener("click",pauseTimer);
+$("timerReset").addEventListener("click",resetTimer);
 $("completed").addEventListener("click",()=>choose(true));
 $("declined").addEventListener("click",()=>choose(false));
 function advanceChallenge(skipCategory=false){
