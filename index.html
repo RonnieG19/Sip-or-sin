@@ -180,6 +180,13 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 
 .challenge-timer{display:none;box-sizing:border-box;width:100%;max-width:min(100%,340px);margin:12px auto 4px;padding:12px 14px;border:1px solid #b99565;border-radius:14px;background:linear-gradient(135deg,#24131b,#100a10);text-align:center;color:#f0dfbd}
 .challenge-timer.visible{display:block}.challenge-timer strong{display:block;font:600 clamp(25px,5vh,36px) Georgia,serif;color:#f3d69e;letter-spacing:.08em;font-variant-numeric:tabular-nums}.challenge-timer small{display:block;color:#d6bd91;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.timer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:8px;width:100%}.timer-actions button{box-sizing:border-box;flex:1 1 76px;min-width:0;max-width:100%;font-size:clamp(10px,2.6vw,11px);padding:8px 6px;white-space:normal}.timer-status{font-size:10px;color:#d6bd91;margin-top:5px}
+/* Keep the complete After Dark timer inside the challenge card on shorter screens. */
+.card:has(.challenge-timer.visible){justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#806044 transparent;padding:clamp(14px,2.5vh,24px) clamp(16px,4vw,30px)}
+.card:has(.challenge-timer.visible) h2{font-size:clamp(25px,4.6vh,42px);line-height:1.08;margin:clamp(8px,1.5vh,14px) 0}
+.card:has(.challenge-timer.visible) .ornament{margin:5px 0}
+.challenge-timer.visible{flex:0 0 auto;margin:10px auto 2px;padding:10px 12px}
+.timer-actions button{min-height:34px}
+@media(max-height:650px){.card:has(.challenge-timer.visible){padding:9px 13px}.card:has(.challenge-timer.visible) h2{font-size:clamp(20px,4vh,30px);margin:5px 0}.challenge-timer.visible{margin:6px auto 1px;padding:8px 10px}.timer-actions{gap:5px;margin-top:6px}.timer-actions button{padding:7px 5px;min-height:30px}}
 </style>
 </head>
 <body>
@@ -192,17 +199,17 @@ input:focus,select:focus{border-color:#e0bd80!important;box-shadow:0 0 0 3px #d8
 <label for="p2">Player two</label><input id="p2" maxlength="18" placeholder="Second name" autocomplete="off">
 <label for="pace">Deck intensity</label>
 <select id="pace" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:15px;color:white;font-size:16px">
-<option value="all">Full deck · all six categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option>
+<option value="all">Full deck · all six core categories</option><option value="warm">Build-up · first three levels</option><option value="hot">Spicy · levels 3–6</option><option value="dark">After Dark · all seven categories, including After Dark</option>
 </select>
 <label for="cardsPerCategory">Cards per category</label><select id="cardsPerCategory" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="10" selected>10 cards · 60 total</option><option value="15">15 cards · 90 total</option><option value="20">20 cards · 120 total</option><option value="30">30 cards · 180 total</option></select>
-<p class="small" style="margin:2px 0 4px">Switch After Dark on or off at any point during play. It adds five optional intimate challenges to each remaining final category.</p>
+<p class="small" style="margin:2px 0 4px">After Dark mode adds a dedicated seventh category from the start. The in-game toggle still adds optional intimate challenges to the remaining late-game categories.</p>
 <label for="wheelCadence">Wheel of Temptation</label><select id="wheelCadence" style="width:100%;background:#090609;border:1px solid #6d263c;border-radius:12px;padding:13px;color:white;font-size:16px"><option value="5">Spin automatically every 5 cards</option><option value="3">Spin automatically every 3 cards</option><option value="10">Spin automatically every 10 cards</option><option value="0">Manual spins only</option></select>
 <button class="primary" id="start">Begin the evening</button>
 <p class="small">Only do what you both genuinely want to do. Either person can stop or change a boundary at any time. A declined challenge means the agreed sip forfeit, but never pressure anyone to drink. Alcohol-free sips work just as well.</p>
 </section>
 <section id="game" class="game hidden">
 <div class="topline"><span id="turn">PLAYER ONE'S TURN</span><span class="pill" id="count">CARD 1 / 120</span></div>
-<div class="journey" id="journey" aria-label="Progress through the six challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="journey" id="journey" aria-label="Progress through the seven challenge categories"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="scoreline"><span id="scoreOne">PLAYER ONE · 0 SIN / 0 SIP</span><span id="scoreTwo">PLAYER TWO · 0 SIN / 0 SIP</span><span id="streak" class="streak">✦ NO STREAK</span></div>
 <div class="progress"><i id="bar"></i></div>
 <div class="card-wrap"><article class="card">
@@ -451,6 +458,7 @@ const afterDarkDecks = {
     "For up to 2 minutes, choose a favourite toy and position together, set a comfortable limit, and explore at your own pace.",
   ]
 };
+decks.push(["After Dark", [...afterDarkDecks[4], ...afterDarkDecks[5]]]);
 const all=decks.flatMap((d,di)=>d[1].map((text,i)=>({category:d[0],text,level:di})));
 let cards=[],activeLevels=[],index=0,answered=0,afterDarkEnabled=false,timerRemaining=0,timerInterval=null,timerRunning=false,wheelCadence=5,nextEffect=null,queuedWild=false,wildAfterNext=false,lastWheel=-1,pendingAuto=false,swapNext=false,players=["Player One","Player Two"],scores=[0,0],sips=[0,0],streaks=[0,0],turn=0,locked=false;
 const $=id=>document.getElementById(id);
@@ -461,7 +469,7 @@ function updateScores(){
   $("streak").textContent=streaks[turn]>1?`✦ ${streaks[turn]} SIN STREAK`:`✦ ${streaks[turn]||0} STREAK`;
 }
 function updateJourney(){
-  const activeLevel=cards[index]?.level??5;
+  const activeLevel=cards[index]?.level??6;
   [...$("journey").children].forEach((segment,i)=>{
     segment.className=!activeLevels.includes(i)?"inactive":i<activeLevel?"past":i===activeLevel?"current":"";
   });
@@ -526,7 +534,7 @@ function toggleAfterDark(){
       // Only add cards to categories that have not already been completed.
       const remaining=cards.some((c,i)=>i>index&&c.level===level);
       if(!remaining)return;
-      const chosen=shuffle(afterDarkDecks[level].slice()).slice(0,5).map((text)=>({category:decks[level][0],text,level,afterDark:true,duration:[60,90,120][Math.floor(Math.random()*3)]}));
+      const chosen=shuffle(afterDarkDecks[level].slice()).slice(0,5).map((text)=>({category:decks[level][0],text,level,afterDark:true,source:"toggle",duration:[60,90,120][Math.floor(Math.random()*3)]}));
       let insertAt=-1;
       for(let i=index+1;i<cards.length;i++)if(cards[i].level===level)insertAt=i+1;
       if(insertAt<0)return;
@@ -536,7 +544,7 @@ function toggleAfterDark(){
     $("result").textContent+=` ✦ After Dark is on. ${added} extra intimate challenges added to the remaining final categories.`;
   }else{
     const before=cards.length;
-    cards=cards.filter((c,i)=>!(i>index&&c.afterDark));
+    cards=cards.filter((c,i)=>!(i>index&&c.afterDark&&c.source==="toggle"));
     const removed=before-cards.length;
     afterDarkEnabled=false;
     $("result").textContent+=` ✦ After Dark is off. ${removed} unplayed After Dark cards removed.`;
@@ -548,10 +556,10 @@ function toggleAfterDark(){
 function start(){
   players=[$("p1").value.trim()||"Player One",$("p2").value.trim()||"Player Two"];
   const mode=$("pace").value;
-  // Shuffle within each category so the evening naturally builds through all six stages.
-  activeLevels=decks.map((d,level)=>level).filter(level=>mode==="all"||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2));
+  // Shuffle within each category so the evening naturally builds through the selected stages.
+  activeLevels=decks.map((d,level)=>level).filter(level=>(mode==="all"&&level<=5)||(mode==="warm"&&level<=2)||(mode==="hot"&&level>=2&&level<=5)||(mode==="dark"&&level>=0));
   const cardsPerCategory=Number($("cardsPerCategory").value)||10;
-  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>({category:d[0],text,level}))).slice(0,cardsPerCategory) : []);
+  cards=decks.flatMap((d,level)=>activeLevels.includes(level)?shuffle(d[1].map(text=>level===6?({category:d[0],text,level,afterDark:true,source:"mode",duration:[60,90,120][Math.floor(Math.random()*3)]}):({category:d[0],text,level}))).slice(0,cardsPerCategory) : []);
   index=0;answered=0;afterDarkEnabled=false;updateAfterDarkButton();wheelCadence=Number($("wheelCadence").value);nextEffect=null;queuedWild=false;wildAfterNext=false;lastWheel=-1;pendingAuto=false;swapNext=false;scores=[0,0];sips=[0,0];streaks=[0,0];turn=0;locked=false;
   $("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
   const intro=document.createElement("div");intro.className="intro-overlay";intro.innerHTML='<div><strong>SIP <span style="color:#ff315f">OR</span> SIN</strong><small>THE EVENING BEGINS</small></div>';
