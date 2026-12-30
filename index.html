@@ -640,7 +640,7 @@ function start(){
   window.setTimeout(()=>intro.remove(),980);
 }
 function choose(done){
-  if(locked)return;locked=true;stopTimer();
+  if(locked)return;locked=true;answered++;stopTimer();
   if(nextEffect==="both"){
     if(done){scores[0]++;scores[1]++;streaks[0]++;streaks[1]++;$("result").textContent="Both players completed the shared challenge. Two SINs earned.";}
     else{sips[0]++;sips[1]++;streaks=[0,0];$("result").textContent="Both players were in. The shared challenge was declined, so each takes one sip.";}
